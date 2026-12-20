@@ -67,11 +67,17 @@ data Motion s = Motion { landing :: !(s,s,s), velocity :: !(s,s,s) }
 follow :: (Eq k, RealFloat s) => s -> Surface k s a -> Surface k s b -> (s,s,s) -> Maybe (Motion s)
 follow dt a b localPoint
   | dt > 0 && not (isInfinite dt) && surfaceKey a == surfaceKey b =
-      Just (Motion dst ((x'-x)/dt,(y'-y)/dt,(z'-z)/dt))
+      Just (Motion (toWorld b localPoint) (dx/dt,dy/dt,dz/dt))
   | otherwise = Nothing
   where
-    (x,y,z) = toWorld a localPoint
-    dst@(x',y',z') = toWorld b localPoint
+    -- Difference of two rotations in the midpoint frame. A small
+    -- displacement survives even if both world positions round identically.
+    (u,_,w) = localPoint
+    mid = angle a/2 + angle b/2
+    chord = 2 * sin (angle b/2 - angle a/2)
+    dx = (centreX b - centreX a) + chord * (cos mid*w - sin mid*u)
+    dy = elevation b - elevation a
+    dz = (centreZ b - centreZ a) - chord * (cos mid*u + sin mid*w)
 
 paintSurface :: (a -> b) -> Surface k s a -> Surface k s b
 paintSurface = fmap

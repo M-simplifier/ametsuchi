@@ -18,7 +18,7 @@ import Ametsuchi.Types
   , minus
   , unplace
   )
-import Control.Monad (guard)
+import Control.Monad (foldM, guard)
 
 -- | Tight world-space axis-aligned bounds, including the entire base.
 bounds :: Part -> Bounds
@@ -50,19 +50,19 @@ topAt part x z
       Block size@(V3 _ height _) ->
         height <$ footprint size
       Cylinder radius height ->
-        height <$ guard (distance <= radius)
+        height <$ pointChord radius horizontal
       Ball radius ->
-        (radius +) <$> halfChord radius distance
+        (radius +) <$> pointChord radius horizontal
       Ramp size@(V3 _ height depth) ->
-        (height * rampRise depth localZ) <$ footprint size
+        (\localZ -> height * rampRise depth localZ) <$> footprint size
       Roof size@(V3 _ height depth) ->
-        (height * gableRise depth (-abs localZ)) <$ footprint size
+        (\localZ -> height * gableRise depth (-abs localZ)) <$> footprint size
  where
   placement@(Pose (V3 baseX baseY baseZ) _) = pose part
-  V3 localX _ localZ = unplace placement (V3 x baseY z)
-  distance = magnitude (V3 (x - baseX) 0 (z - baseZ))
-  footprint (V3 width _ depth) =
-    guard (abs localX <= width / 2 && abs localZ <= depth / 2)
+  horizontal = V3 (x - baseX) 0 (z - baseZ)
+  footprint size@(V3 width _ depth) =
+    let V3 localX _ localZ = localBoxPoint placement size (V3 x baseY z)
+    in localZ <$ guard (abs localX <= width / 2 && abs localZ <= depth / 2)
 
 rampRise :: Double -> Double -> Double
 rampRise depth z = 0.5 + z / depth
@@ -76,30 +76,61 @@ segmentHit :: V3 -> V3 -> Part -> Maybe Double
 segmentHit start end part
   | not (finitePoint start && finitePoint end) = Nothing
   | otherwise = entry <$> case shape part of
-      Block size -> clipBlock size localStart localEnd
+      Block size -> rectangular size []
       Cylinder radius height -> do
-        vertical <- clipRange 0 height startY endY unitInterval
+        vertical <- clipRange baseY (baseY + height) startY endY unitInterval
         roundPart <- clipRound radius (V3 startX 0 startZ) (V3 endX 0 endZ)
         intersect vertical roundPart
       Ball radius ->
         let centre = V3 0 radius 0
         in clipRound radius (minus fromBase centre) (minus toBase centre)
-      Ramp size@(V3 _ height depth) -> do
-        interval <- clipBlock size localStart localEnd
-        clipSlope height (rampRise depth) interval
-      Roof size@(V3 _ height depth) -> do
-        interval <- clipBlock size localStart localEnd
-        belowLeftFace <- clipSlope height (gableRise depth) interval
-        clipSlope height (gableRise depth . negate) belowLeftFace
+      Ramp size@(V3 _ _ depth) ->
+        rectangular size [rampRise depth]
+      Roof size@(V3 _ _ depth) ->
+        rectangular size [gableRise depth, gableRise depth . negate]
  where
-  placement@(Pose base _) = pose part
-  fromBase@(V3 startX startY startZ) = minus start base
-  toBase@(V3 endX endY endZ) = minus end base
-  localStart = unplace placement start
-  localEnd = unplace placement end
-  clipSlope height rise =
-    let above (V3 _ y z) = y / height - rise z
-    in clipHalfSpace (above localStart) (above localEnd)
+  placement@(Pose base@(V3 _ baseY _) _) = pose part
+  V3 _ startY _ = start
+  V3 _ endY _ = end
+  fromBase@(V3 startX _ startZ) = minus start base
+  toBase@(V3 endX _ endZ) = minus end base
+  rectangular size@(V3 _ height _) slopes = do
+    let localStart = localBoxPoint placement size start
+        localEnd = localBoxPoint placement size end
+        clipSlope interval rise =
+          let above worldY (V3 _ _ z) = worldY - (baseY + height * rise z)
+          in clipHalfSpace (above startY localStart) (above endY localEnd) interval
+    interval <- clipBlock size localStart localEnd
+    foldM clipSlope interval slopes
+
+-- Placing and unplacing a point can move a closed edge by a few ulps,
+-- especially when the part is small relative to its world position.
+localBoxPoint :: Pose -> V3 -> V3 -> V3
+localBoxPoint placement (V3 width height depth) point@(V3 worldX worldY worldZ) =
+  V3 (snapRange (-width / 2) (width / 2) xTolerance x)
+     (snapRange 0 height (translationError baseY worldY) y)
+     (snapRange (-depth / 2) (depth / 2) zTolerance z)
+ where
+  Pose (V3 baseX baseY baseZ) angle = placement
+  V3 x y z = unplace placement point
+  (xTolerance, zTolerance)
+    | angle == 0 = (translationError baseX worldX, translationError baseZ worldZ)
+    | otherwise =
+        (cosine * xError + sine * zError, sine * xError + cosine * zError)
+  xError = coordinateError baseX worldX
+  zError = coordinateError baseZ worldZ
+  cosine = abs (cos angle)
+  sine = abs (sin angle)
+  translationError base world
+    | base == 0 = 0
+    | otherwise = coordinateError base world
+  coordinateError base world = encodeFloat 1 (-49) * max (abs base) (abs world)
+
+snapRange :: Double -> Double -> Double -> Double -> Double
+snapRange lo hi tolerance x
+  | x < lo && lo - x <= tolerance = lo
+  | x > hi && x - hi <= tolerance = hi
+  | otherwise = x
 
 data Interval = Interval { entry :: !Double, exit :: !Double }
 
@@ -143,12 +174,17 @@ clipHalfSpace start end interval
 -- discriminant, which can erase a small chord on a long segment.
 clipRound :: Double -> V3 -> V3 -> Maybe Interval
 clipRound radius start end
-  | largestStep == 0 = unitInterval <$ guard (magnitude start <= radius)
+  | not (finitePoint start && finitePoint end) = Nothing
+  | largestStep == 0 = unitInterval <$ pointChord radius start
+  | not (finite perpendicular && finite centreAlong) = nearContact
+  | abs (perpendicular - radius) <= uncertainty = nearContact
   | otherwise = do
-      halfLength <- halfChord radius (magnitude (cross start scaledStep) / scaledLength)
-      intersect unitInterval
-        (Interval (fraction (centreAlong - halfLength))
-                  (fraction (centreAlong + halfLength)))
+      halfLength <- halfChord radius perpendicular
+      let first = fraction (centreAlong - halfLength)
+          final = fraction (centreAlong + halfLength)
+      if nearEndpoint first || nearEndpoint final
+        then nearContact
+        else intersect unitInterval (Interval first final)
  where
   rawStep = minus end start
   -- Scale by a power of two so that normalization preserves direction ratios.
@@ -159,8 +195,64 @@ clipRound radius start end
   directionPower = exponent largestStep
   scaledStep = rescale (-directionPower) step
   scaledLength = sqrt (dot scaledStep scaledStep)
+  perpendicular = magnitude (cross start scaledStep) / scaledLength
   centreAlong = -dot start scaledStep / scaledLength
   fraction distance = scaleFloat (negate (directionPower + extraPower)) distance / scaledLength
+  uncertainty = roundoffAt (max radius (maxComponent start))
+  timeUncertainty = max (roundoffAt 1) (fraction uncertainty)
+  nearEndpoint t = abs t <= timeUncertainty || abs (t - 1) <= timeUncertainty
+  nearContact = clipRoundExact radius start end
+
+-- Re-evaluate ambiguous radial contacts with the exact values of the local
+-- coordinates. The root formula keeps the small root stable near an endpoint.
+clipRoundExact :: Double -> V3 -> V3 -> Maybe Interval
+clipRoundExact radius start end = do
+  guard (discriminant >= 0)
+  guard (startTerm <= 0 || endTerm <= 0 || (projection <= 0 && projection + lengthSquared >= 0))
+  let first = min 1 (entryFrom projection startTerm)
+      final = max first (1 - entryFrom (-projection - lengthSquared) endTerm)
+  pure (Interval first final)
+ where
+  (x, y, z) = rationalCoordinates start
+  (u, v, w) = rationalCoordinates end
+  dx = u - x
+  dy = v - y
+  dz = w - z
+  lengthSquared = square dx + square dy + square dz
+  radiusSquared = square (toRational radius)
+  projection = x * dx + y * dy + z * dz
+  startTerm = square x + square y + square z - radiusSquared
+  endTerm = square u + square v + square w - radiusSquared
+  discriminant = square projection - lengthSquared * startTerm
+  entryFrom linear constant
+    | constant <= 0 = 0
+    | otherwise =
+        fromRational (constant / (-linear))
+          / (1 + sqrt (fromRational (discriminant / square linear)))
+
+pointChord :: Double -> V3 -> Maybe Double
+pointChord radius offset
+  | not (finitePoint offset) = Nothing
+  | abs (distance - radius) <= roundoffAt radius = do
+      let (x, y, z) = rationalCoordinates offset
+          radiusSquared = square (toRational radius)
+          remaining = radiusSquared - square x - square y - square z
+      guard (remaining >= 0)
+      pure (radius * sqrt (fromRational (remaining / radiusSquared)))
+  | otherwise = halfChord radius distance
+ where
+  distance = magnitude offset
+
+-- A few rounding errors can compound in a projection and a length. Values
+-- within this window take the exact predicate path.
+roundoffAt :: Double -> Double
+roundoffAt x = encodeFloat 1 (-47) * x
+
+rationalCoordinates :: V3 -> (Rational, Rational, Rational)
+rationalCoordinates (V3 x y z) = (toRational x, toRational y, toRational z)
+
+square :: Num a => a -> a
+square x = x * x
 
 rescale :: Int -> V3 -> V3
 rescale power (V3 x y z) = V3 (scaleFloat power x) (scaleFloat power y) (scaleFloat power z)

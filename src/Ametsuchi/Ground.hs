@@ -95,7 +95,8 @@ section ease (Profile ks lo hi) z
 ribbon :: (Ord s, Fractional s) => (s -> s) -> Profile s -> Ground s
 ribbon ease p@(Profile _ lo hi) = Ground $ \x z ->
   let k = section ease p z
-  in if z >= station lo && z <= station hi && abs (x-across k) <= radius k
+      ((left,_,_),(right,_,_)) = outline k
+  in if z >= station lo && z <= station hi && left <= x && x <= right
      then Just (level k) else Nothing
 
 -- | Corresponding left and right edge points, suitable for a strip mesh.

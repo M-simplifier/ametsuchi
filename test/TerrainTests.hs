@@ -28,6 +28,15 @@ tests = do
   assert "choose lower" (S.nearestBelow 0 (0,2,0) [floor2,floor1] == Just floor1)
   assert "reject unrelated" (S.follow 1 floor1 floor2 (0,0,0) == Nothing)
   assert "follow local" (fmap S.landing (S.follow 1 floor1 floor3 (1,0,0)) == Just (5,1,-1))
+  let far = S.flat 'x' (13000,5,15500) (3,3) S.Rectangle () :: S.Surface Char Float ()
+      now = far { S.angle = 0.0001 }
+      dt = 1/120
+      contact = (1,0,2)
+  assert "subpixel displacement at long range" (S.toWorld far contact == S.toWorld now contact)
+  case S.follow dt far now contact of
+    Just (S.Motion _ (dx,dy,dz)) -> assert "local velocity survives large translation"
+      (abs (dx-0.0239994) < 1e-6 && dy == 0 && abs (dz+0.0120012) < 1e-6)
+    Nothing -> fail "lost contact"
   let assembly = S.layers [S.region (const [floor1]), S.region (const [floor2])]
   assert "order" (map S.surfaceKey (S.sampleRegion assembly ()) == "fb")
   p <- either fail pure (G.profile (G.Knot 0 0 0 2 :| [G.Knot 10 2 4 3] :: NonEmpty (G.Knot Double)))
@@ -39,3 +48,11 @@ tests = do
     let z = fromIntegral i/10
         ((x,y,_),_) = G.outline (G.section id p z)
     assert "drawn path is walkable" (G.sample road x z == Just y)
+  stripe <- either fail pure (G.profile
+    (G.Knot 0 18 0 3.7 :| [G.Knot 33 (-18) 4 3.7] :: NonEmpty (G.Knot Float)))
+  forM_ [0..330::Int] $ \i -> do
+    let z = fromIntegral i / 10
+        ((l,h,_),(r,_,_)) = G.outline (G.section id stripe z)
+        height x = G.sample (G.ribbon id stripe) x z
+    assert "both Float edges walkable" (height l == Just h && height r == Just h)
+    assert "no extra margin" (height (l-0.00001) == Nothing && height (r+0.00001) == Nothing)

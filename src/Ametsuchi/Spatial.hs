@@ -10,6 +10,7 @@ module Ametsuchi.Spatial
   , indexBounds
   , overlaps
   , query
+  , queryInOrder
   , queryXZ
   , along
   , within
@@ -21,7 +22,7 @@ module Ametsuchi.Spatial
   , raycast
   ) where
 
-import Ametsuchi.Types (Bounds (..), V3 (..))
+import Ametsuchi.Types (Bounds (..), V3 (..), scale)
 import Data.Foldable qualified as Foldable
 import Data.List (sortOn)
 import Data.Maybe (isJust, mapMaybe)
@@ -79,6 +80,13 @@ query box index = case ordered box of
   Just region -> collect (touches region) index
   Nothing -> []
 
+-- | The same matches as 'query', in original insertion order. This sorts
+-- only the matches. Use it when coincident contacts have authored priority.
+queryInOrder :: Bounds -> Index a -> [a]
+queryInOrder box index = case ordered box of
+  Just region -> map snd (sortOn fst (collectWith (,) (touches region) index))
+  Nothing -> []
+
 -- | Find entries whose boxes cover a horizontal point, at any height.
 queryXZ :: Double -> Double -> Index a -> [a]
 queryXZ x z index
@@ -102,7 +110,7 @@ along start end index
 within :: V3 -> Double -> Index a -> [a]
 within point radius index
   | finitePoint point && finite radius && radius >= 0 =
-      collect ((<= radius) . distanceTo point) index
+      collect ((<= Metres radius) . distanceTo point) index
   | otherwise = []
 
 -- | Find the payload whose box is closest to the point. Equal distances
@@ -152,44 +160,55 @@ data Hit a = Hit
 -- | Find the earliest accepted hit on a closed segment. The callback sees
 -- only entries whose boxes intersect the segment. Return the earliest hit
 -- of the enclosed shape, or 'Nothing' to reject the candidate. A hit must
--- have a finite time within the supplied interval. Equal hit times select
--- the first entry supplied to 'build' or 'buildBy'. The callback may be
--- skipped when its box starts beyond an accepted hit.
+-- have a finite segment parameter within the supplied interval, with a
+-- small allowance for rounding. Equal times select the first entry
+-- supplied to 'build' or 'buildBy'. The callback may be skipped when its
+-- box starts beyond an accepted hit.
 raycast :: V3 -> V3 -> (SegmentInterval -> a -> Maybe (Hit b)) -> Index a -> Maybe (Hit b)
 raycast start end intersect index
   | finitePoint start && finitePoint end =
-      toHit <$> bestCandidate (clipSegment start end) entryTime score index
+      toHit <$> bestCandidate (clipSegment start end) earliest score index
   | otherwise = Nothing
   where
+    earliest interval = max 0 (entryTime interval - parameterRoundoff)
     score interval value = do
       Hit t payload <- intersect interval value
-      if entryTime interval <= t && t <= exitTime interval
+      if earliest interval <= t && t <= min 1 (exitTime interval + parameterRoundoff)
         then Just (t, payload)
         else Nothing
     toHit (Rated time _ value) = Hit time value
 
+-- A local-space narrowphase can round a hit on the enclosing box's face
+-- differently from the world-space slab test.
+parameterRoundoff :: Double
+parameterRoundoff = encodeFloat 16 (1 - floatDigits (0 :: Double))
+
 collect :: (Bounds -> Bool) -> Index a -> [a]
-collect keep (Index root) = maybe [] (`visit` []) root
+collect = collectWith (const id)
+
+collectWith :: (Int -> a -> b) -> (Bounds -> Bool) -> Index a -> [b]
+collectWith project keep (Index root) = maybe [] (`visit` []) root
   where
     visit tree rest
       | keep (treeBounds tree) = case tree of
           Branch _ left right -> visit left (visit right rest)
           Leaf _ entries -> foldr emit rest entries
       | otherwise = rest
-    emit (Entry box _ value) rest
-      | keep box = value : rest
+    emit (Entry box ordinal value) rest
+      | keep box = project ordinal value : rest
       | otherwise = rest
 
-data Rated a = Rated !Double !Int a
+data Rated cost a = Rated !cost !Int a
 
 -- Visit the nearer child first, then check the farther child's lower
 -- bound against the updated best score. Buckets amortize hierarchy visits.
 bestCandidate
-  :: (Bounds -> Maybe bound)
-  -> (bound -> Double)
-  -> (bound -> a -> Maybe (Double, b))
+  :: Ord cost
+  => (Bounds -> Maybe bound)
+  -> (bound -> cost)
+  -> (bound -> a -> Maybe (cost, b))
   -> Index a
-  -> Maybe (Rated b)
+  -> Maybe (Rated cost b)
 bestCandidate measure optimistic score (Index root) = do
   tree <- root
   bound <- measure (treeBounds tree)
@@ -296,8 +315,21 @@ finite x = not (isNaN x || isInfinite x)
 finitePoint :: V3 -> Bool
 finitePoint (V3 x y z) = finite x && finite y && finite z
 
-distanceTo :: V3 -> Bounds -> Double
-distanceTo (V3 x y z) (Bounds (V3 minX minY minZ) (V3 maxX maxY maxZ))
+data Distance = Metres !Double | BeyondDoubleRange !Double
+  deriving (Eq, Ord)
+
+distanceTo :: V3 -> Bounds -> Distance
+distanceTo point box@(Bounds lo hi)
+  -- Quarter-scale gaps still preserve the order of distances whose full
+  -- magnitude exceeds the largest finite Double.
+  | isInfinite distance = BeyondDoubleRange (boxDistance (quarter point) (Bounds (quarter lo) (quarter hi)))
+  | otherwise = Metres distance
+  where
+    distance = boxDistance point box
+    quarter = scale 0.25
+
+boxDistance :: V3 -> Bounds -> Double
+boxDistance (V3 x y z) (Bounds (V3 minX minY minZ) (V3 maxX maxY maxZ))
   | major == 0 || isInfinite major = major
   | major > 1e150 || major < 1e-150 =
       let a = dx / major
