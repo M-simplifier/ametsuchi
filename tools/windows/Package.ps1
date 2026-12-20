@@ -105,9 +105,9 @@ $haskellNotices = Get-Content -Raw -LiteralPath (Join-Path $notices 'haskell.jso
 if (!$OutputDirectory) { $OutputDirectory = Join-Path $root 'dist' }
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 
-$ghc = (Get-Command ghc.exe -CommandType Application).Source
-$cabal = (Get-Command cabal.exe -CommandType Application).Source
-$tar = (Get-Command tar.exe -CommandType Application).Source
+$ghc = (Get-Command ghc.exe -CommandType Application | Select-Object -First 1).Source
+$cabal = (Get-Command cabal.exe -CommandType Application | Select-Object -First 1).Source
+$tar = (Get-Command tar.exe -CommandType Application | Select-Object -First 1).Source
 $compiler = & $ghc --numeric-version
 $target = & $ghc --print-target-platform
 $cabalVersion = & $cabal --numeric-version
@@ -238,7 +238,7 @@ logs-dir: .work/packaging/cabal-logs
 
     $commit = $null
     $modified = $null
-    $git = Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue
+    $git = Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($git -and (Test-Path -LiteralPath (Join-Path $root '.git'))) {
         $commit = & $git.Source -C $root rev-parse HEAD
         $modified = [bool] (& $git.Source --no-optional-locks -C $root status --porcelain)
