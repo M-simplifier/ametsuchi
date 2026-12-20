@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ametsuchi（天地）は、ゲームの地形や建物をつくり、視線や通り道を確かめるHaskellのライブラリと編集ツールです。">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>Ametsuchi 天地 ― Haskellでつくるゲームの世界</title>
+  <link rel="icon" href="crest.svg" type="image/svg+xml">
+  <link rel="alternate" hreflang="en" href="en/">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="harbour.js"></script>
+  <script defer src="ride.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ</a>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="wordmark" href="./" aria-label="天地 Ametsuchi ホーム">
+        <img src="crest.svg" width="34" height="34" alt="">
+        <span class="wordmark-kanji" aria-hidden="true">天地</span>
+        <span class="wordmark-latin" aria-hidden="true">Ametsuchi</span>
+      </a>
+      <nav aria-label="サイト内メニュー">
+        <a class="nav-demo" href="#ride">車窓で試す</a>
+        <a href="#start">使い方</a>
+        <a class="nav-source" href="https://github.com/M-simplifier/ametsuchi">GitHub<span aria-hidden="true"> ↗</span></a>
+        <a class="language" href="en/" lang="en" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="shell">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Haskellでつくる<br class="narrow-break">ゲームの世界</h1>
+        <p>地形や街を生成し、手直しした世界で見通しや道幅を確かめる。あめつちは、Haskellのライブラリと編集ツールです。</p>
+      </section>
+
+      <section id="ride" class="ride" aria-labelledby="ride-title">
+        <h2 id="ride-title" class="sr-only">海沿いの車窓</h2>
+        <figure class="window">
+          <div class="view">
+            <canvas id="harbour" role="img" aria-label="海沿いを走る列車の車窓。赤瓦の二軒の間から、海に立つ灯台が見える。花の咲く路地には荷車がいる。"></canvas>
+          </div>
+          <div class="transport">
+            <button id="play" class="play" type="button" disabled>
+              <span class="play-icon" aria-hidden="true"></span><span id="play-label">列車を走らせる</span>
+            </button>
+            <div class="scrubber">
+              <label class="sr-only" for="time">発車からの時刻</label>
+              <div class="track" aria-hidden="true">
+                <span class="track-reference"></span>
+                <span id="reveal-band" class="track-reveal"></span>
+              </div>
+              <input id="time" type="range" min="0" max="8" step="0.05" value="4" disabled>
+              <div class="ticks" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8 秒</span></div>
+            </div>
+            <div class="clock"><output id="clock" for="time">4.00</output> <span>秒</span></div>
+          </div>
+          <figcaption class="view-caption">
+            <span>海沿いの高架線</span>
+            <span>青い帯が灯の見える時刻、斜線がもとの町の時刻。</span>
+          </figcaption>
+        </figure>
+
+        <div class="experiment">
+          <fieldset id="designs" disabled>
+            <legend>家並みを変えてみる</legend>
+            <div class="design-options">
+              <label><input type="radio" name="design" value="0" checked><span>もとの町</span></label>
+              <label><input type="radio" name="design" value="1"><span>海側へ移す</span></label>
+              <label><input type="radio" name="design" value="2"><span>路地を狭める</span></label>
+              <label><input type="radio" name="design" value="3"><span>二階を張り出す</span></label>
+            </div>
+          </fieldset>
+          <div class="experiment-result">
+            <div class="experiment-copy">
+              <h3>車窓の一秒と、荷車の通り道</h3>
+              <p id="design-note">発車から3.5〜4.5秒に灯台の灯が見えます。路地は幅4 mで、荷車が通れます。</p>
+              <dl class="readings">
+                <div><dt>灯が見える時刻</dt><dd id="reveal-reading">3.50–4.50 <span>秒</span></dd></div>
+                <div><dt>地上の道幅</dt><dd id="width-reading">4 <span>m</span></dd></div>
+                <div><dt>荷車</dt><dd id="cart-reading" class="cart-reading">通れる</dd></div>
+              </dl>
+            </div>
+            <div class="section-cut">
+              <canvas id="alley" role="img" aria-label="路地の断面。幅4メートルの間を荷車が通れる。"></canvas>
+              <p>路地の断面。荷車は幅3 m、高さ3 m。左右に25 cmずつ余裕が要ります。</p>
+            </div>
+          </div>
+          <p id="design-announcement" class="sr-only" role="status"></p>
+          <noscript><p class="no-script">JavaScriptを有効にすると、列車を走らせて家並みを切り替えられます。</p></noscript>
+        </div>
+      </section>
+    </div>
+
+    <section class="code-band" id="start" aria-labelledby="code-title">
+      <div class="shell code-layout">
+        <div>
+          <h2 id="code-title">同じ条件を<br>Haskellで確かめる</h2>
+          <p>灯が見える時刻を3.5〜4.5秒に保ち、荷車も通れる家並みを探します。作例の104候補を調べると、二階だけが張り出した1件が残ります。</p>
+          <a class="text-link" href="FirstWorld.hs" download>FirstWorld.hs を保存<span aria-hidden="true"> ↓</span></a>
+        </div>
+        <div class="code-panel">
+          <div class="code-bar"><span>FirstWorld.hs</span><button type="button" id="copy-code" hidden>コピー</button></div>
+          <pre><code id="example-code"><span class="syntax">import</span> Ametsuchi.Observe (matches)
+<span class="syntax">import</span> Ametsuchi.Observe.Street
+  (referenceGoal, solveStreet)
+
+main :: IO ()
+main = print (length (matches result))
+  <span class="syntax">where</span>
+    result =
+      solveStreet 104 referenceGoal</code></pre>
+          <p id="copy-status" class="sr-only" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell output-view" aria-labelledby="output-title">
+      <div>
+        <h2 id="output-title">港の作例を開く</h2>
+        <p>ブラウザーで視点を動かし、部材を選んで位置や色を手直しできます。手直しは編集データとして保存できます。</p>
+        <a class="download" href="harbour.html">ブラウザーで港を開く <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure>
+        <img src="harbour-vulkan-dusk.png" loading="lazy" width="1920" height="1080" alt="夕暮れの港。手前を帆船が渡り、家並みの右に灯台が立つ。">
+        <figcaption>同じ港の作例をHaskell Game IOのVulkan連携で描画。<a href="https://github.com/M-simplifier/ametsuchi/tree/main/integrations/hgio">連携の手順 <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    </section>
+
+    <section class="shell install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">使いはじめる</h2>
+        <p>WindowsではZIPを展開し、そのフォルダでPowerShellを開きます。次のコマンドで港の作例をプレビューできます。</p>
+        <a class="download" href="https://github.com/M-simplifier/ametsuchi/releases/latest/download/Ametsuchi-Windows-x64.zip">Windows x64 をダウンロード <span aria-hidden="true">↓</span></a>
+        <pre class="command"><code>.\ametsuchi.exe review .\examples\harbour.json .\harbour.html
+Start-Process .\harbour.html</code></pre>
+      </div>
+      <div class="build">
+        <h3>ソースから使う</h3>
+        <p>GHCとCabalがある環境で、Ametsuchiを取得してHaskellの作例を実行します。</p>
+        <pre class="command"><code>git clone https://github.com/M-simplifier/ametsuchi.git
+cd ametsuchi
+cabal build
+cabal exec -- runghc -package=ametsuchi site/FirstWorld.hs</code></pre>
+        <ul class="doc-links">
+          <li><a href="https://github.com/M-simplifier/ametsuchi/blob/main/README.md">はじめに<span aria-hidden="true"> ↗</span></a></li>
+          <li><a href="https://github.com/M-simplifier/ametsuchi/blob/main/docs/cli.md">コマンド一覧<span aria-hidden="true"> ↗</span></a></li>
+          <li><a href="https://github.com/M-simplifier/ametsuchi/blob/main/docs/observe.md">視線と通り道の検査<span aria-hidden="true"> ↗</span></a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a href="./" aria-label="Ametsuchi ホーム"><img src="crest.svg" width="25" height="25" alt=""> Ametsuchi</a>
+      <span>© 2026 Masaya Shirasawa</span>
+      <a href="https://github.com/M-simplifier/ametsuchi/blob/main/LICENSE">MIT License</a>
+    </div>
+  </footer>
+</body>
+</html>

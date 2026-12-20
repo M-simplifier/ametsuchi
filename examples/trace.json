@@ -1,0 +1,10 @@
+{
+  "target": {"part": "signal-lamp"},
+  "path": [
+    {"time": 3, "at": [-6, 6, 0]},
+    {"time": 4, "at": [0, 6, 0]},
+    {"time": 5, "at": [6, 6, 0]}
+  ],
+  "step": 0.25,
+  "sampleBudget": 20
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "op": "retouch",
+      "target": "inn/front/0/left/glass",
+      "tint": "#84F3CE"
+    }
+  ]
+}

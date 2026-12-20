@@ -1,0 +1,2126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Ametsuchi · World review</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: "Segoe UI", "Yu Gothic UI", system-ui, sans-serif;
+    font-size: 14px;
+    --paper: #eeede6;
+    --card: #faf9f4;
+    --ink: #1b322e;
+    --muted: #4d625a;
+    --line: #d8ddd1;
+    --teal: #245c50;
+    --mint: #e2eee6;
+    --stage: #172d32;
+    --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --result-row: 40px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, select { cursor: pointer; }
+  button, select, input, textarea {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--card);
+  }
+  button {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  button:hover:not(:disabled), select:hover { background: var(--mint); border-color: #bacfc3; }
+  button:disabled, input:disabled { opacity: .48; cursor: default; }
+  button[aria-pressed="true"], button[aria-selected="true"] {
+    background: var(--mint);
+    border-color: #bfd2c5;
+    color: #154d42;
+  }
+  :focus-visible { outline: 2px solid #438c7b; outline-offset: 2px; }
+  input[type="search"], input[type="number"], select, textarea { padding: 7px 8px; width: 100%; }
+  input[type="checkbox"] { accent-color: var(--teal); width: 17px; height: 17px; margin: 0; }
+  input[type="color"] { width: 36px; height: 29px; padding: 2px; cursor: pointer; }
+  textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
+  code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
+  h1, h2, h3, p, dl, dd { margin: 0; }
+  .shell { width: min(100%, 1780px); margin-inline: auto; padding-inline: clamp(16px, 3vw, 46px); }
+  header { border-bottom: 1px solid var(--line); }
+  .head { min-height: 76px; display: flex; align-items: center; gap: 16px; padding-block: 10px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-mark {
+    width: 32px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 64% 31%, #e6b686 0 9%, transparent 10%),
+      linear-gradient(158deg, transparent 52%, #a6d0b6 52% 58%, #438170 59% 72%, #2d6256 73%),
+      #173f3b;
+    flex: none;
+  }
+  h1 { font: 500 27px/1 Georgia, "Yu Mincho", serif; letter-spacing: -.035em; }
+  .head-caption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .head-actions, .variant-switch, .segmented, .toolbar-actions { display: flex; align-items: center; gap: 4px; }
+  .head-actions { margin-left: auto; gap: 8px; flex-wrap: wrap; }
+  .primary {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+  .primary:hover:not(:disabled) { background: #194b40; color: #fff; border-color: #194b40; }
+  .language { margin-left: 4px; }
+  .language button { font-size: 12px; color: var(--muted); min-width: 34px; }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(310px, 28vw, 408px);
+    grid-template-rows: auto minmax(580px, calc(100svh - 160px));
+    gap: 12px 14px;
+    padding-block: 15px 22px;
+  }
+  .world-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 30px;
+  }
+  .world-bar .variant-switch button { min-width: 35px; min-height: 30px; }
+  .revision {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #variant-context { margin-left: auto; flex: none; color: var(--muted); font-size: 12px; }
+  .view-card, .workspace {
+    min-width: 0;
+    min-height: 0;
+    background: var(--card);
+    border: 1px solid #cbd2c5;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .view-card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .view-toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 9px; }
+  .view-toolbar .segmented { margin-right: 4px; }
+  .view-toolbar .segmented button { min-width: 45px; }
+  #collision-toggle { margin-left: auto; }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    background: var(--stage);
+    color: #f3f7ee;
+  }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline-offset: -4px; }
+  .stage-ui { position: absolute; pointer-events: none; }
+  .orientation {
+    top: 17px;
+    right: 17px;
+    width: 63px;
+    aspect-ratio: 1;
+    border: 1px solid #b6d3c84f;
+    border-radius: 50%;
+    background: #1934399c;
+  }
+  .axis {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 1px;
+    width: 18px;
+    background: currentColor;
+    transform-origin: left center;
+  }
+  .axis-label {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font: 600 10px/1 var(--mono);
+    color: #e1f3e6;
+  }
+  #axis-x, #axis-label-x { color: #e8b489; }
+  .scale {
+    left: 18px;
+    bottom: 18px;
+    font: 12px/1 var(--mono);
+    color: #eef4e8;
+    text-shadow: 0 1px 3px #0a1d20;
+  }
+  .scale-line { border: 1px solid currentColor; border-top: 0; height: 6px; margin-top: 4px; }
+  .stage-selection {
+    position: absolute;
+    right: 17px;
+    bottom: 16px;
+    max-width: min(66%, 400px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-color: #e6b68688;
+    background: #2b3938;
+    color: #ffdab2;
+    font-size: 12px;
+  }
+  .stage-selection:hover:not(:disabled) { background: #3a4b47; border-color: #e6b686; }
+  .legend {
+    top: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    background: #153035dd;
+    border: 1px solid #b6d3c84f;
+    border-radius: 5px;
+    color: #dbf4e9;
+    font-size: 12px;
+  }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; background: #64ddba; }
+  .rebuild-status {
+    top: 53px;
+    left: 16px;
+    max-width: calc(100% - 101px);
+    padding: 7px 10px;
+    border: 1px solid #e6b68688;
+    border-radius: 5px;
+    background: #2b3938;
+    color: #ffdab2;
+    font-size: 12px;
+  }
+  .legend[hidden] + .rebuild-status { top: 16px; }
+  .empty-stage {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    max-width: 85%;
+    padding: 12px 15px;
+    text-align: center;
+    background: #153035ee;
+    border: 1px solid #b6d3c84f;
+    border-radius: 6px;
+  }
+  .view-foot {
+    display: flex;
+    align-items: center;
+    gap: 7px 13px;
+    min-height: 38px;
+    padding: 8px 11px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  #visible-count { margin-left: auto; }
+  .workspace { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs button { border-color: transparent; }
+  .panel { min-height: 0; overflow-y: auto; padding: 14px; }
+  .panel h2 { font-size: 16px; font-weight: 700; }
+  .panel h3 { font-size: 14px; font-weight: 650; }
+  .panel p { color: var(--muted); line-height: 1.55; }
+  .filter-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 104px); gap: 6px; }
+  .filter-row label { display: block; color: var(--muted); margin-bottom: 4px; font-size: 12px; }
+  .context-row { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  #owner-filter {
+    display: block;
+    margin-top: 8px;
+    text-align: left;
+    max-width: 100%;
+    color: var(--teal);
+    background: var(--mint);
+    overflow-wrap: anywhere;
+  }
+  .results {
+    height: calc(var(--result-row) * 4 + 2px);
+    overflow: auto;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    margin-top: 7px;
+  }
+  #result-items { position: absolute; top: 0; left: 0; right: 0; }
+  .result-item {
+    display: grid;
+    grid-template-columns: 9px minmax(0, 1fr) auto;
+    align-items: center;
+    height: var(--result-row);
+    gap: 7px;
+    padding-inline: 8px;
+    border-bottom: 1px solid #e7eae0;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .result-item:hover, .result-item[aria-selected="true"] { background: var(--mint); }
+  .result-item[data-cursor="true"] { box-shadow: inset 2px 0 var(--teal); }
+  .result-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .result-kind { color: var(--muted); font-size: 11px; }
+  .result-empty { padding: 12px; color: var(--muted); font-size: 12px; }
+  .swatch { width: 9px; height: 9px; border-radius: 50%; background: #b6c4ba; border: 1px solid #1b322e25; }
+  .inspection { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 13px; }
+  #part-id { margin-top: 5px; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; line-height: 1.3; }
+  #part-empty p { margin-top: 5px; font-size: 13px; }
+  #part-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; margin-top: 10px; font-size: 12px; }
+  #part-facts dt { color: var(--muted); padding-block: 2px; }
+  #part-facts dd { overflow-wrap: anywhere; padding-block: 2px; }
+  #generator-link {
+    min-height: 24px;
+    max-width: 100%;
+    text-align: left;
+    color: var(--teal);
+    padding: 2px 5px;
+    overflow-wrap: anywhere;
+  }
+  #part-state { font-size: 12px; margin-top: 8px; }
+  .retouch {
+    border-block: 1px solid var(--line);
+    margin-top: 13px;
+    padding: 9px 0 11px;
+  }
+  .retouch > h3 { margin-bottom: 7px; }
+  .offset-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .offsets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .offsets label { display: flex; align-items: center; gap: 4px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .offsets input { padding-inline: 4px; min-width: 0; }
+  .retouch-row { display: flex; align-items: center; gap: 8px 13px; flex-wrap: wrap; margin-top: 8px; }
+  .retouch-row label { display: flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+  #tint-status { font-size: 12px; margin-top: 6px; }
+  #reset-edit { min-height: 27px; font-size: 12px; }
+  .drafts { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+  #edit-count { color: var(--muted); font-size: 12px; }
+  .note-form { margin-top: 9px; }
+  .note-form textarea { display: block; margin-bottom: 8px; }
+  #note-context { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  #note-list { display: grid; gap: 8px; margin-top: 14px; }
+  .note {
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+  .note p { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+  .note-meta { margin: 7px 0; color: var(--muted); font-size: 11px; }
+  .note-actions { display: flex; align-items: center; gap: 6px; }
+  .note-actions button { font-size: 12px; min-height: 28px; }
+  .toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    width: fit-content;
+    max-width: min(420px, calc(100% - 32px));
+    padding: 10px 14px;
+    background: #1b473f;
+    color: #fff;
+    box-shadow: 0 6px 26px #18393140;
+    border-radius: 5px;
+  }
+  .toast:empty { display: none; }
+  .error-box { margin-top: 22px; padding: 18px; border: 1px solid #ad7155; border-radius: 6px; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr) 310px; }
+  }
+  @media (max-width: 745px) {
+    main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+    .view-card { min-height: 500px; grid-template-rows: auto minmax(320px, 52svh) auto; }
+    .workspace { grid-template-rows: auto auto; }
+    .panel { overflow: visible; }
+  }
+  @media (max-width: 480px) {
+    .head { align-items: flex-start; flex-direction: column; gap: 9px; }
+    .head-actions { margin-left: 0; gap: 5px; }
+    .head-actions button, .view-toolbar button { font-size: 12px; }
+    .view-toolbar { gap: 4px; }
+    .view-card { min-height: 0; }
+    #collision-toggle { margin-left: auto; }
+    .view-foot { gap: 5px 7px; }
+    #visible-count { margin-left: 0; }
+    .stage-ui.orientation, .legend { right: 10px; top: 10px; }
+    .legend { right: auto; left: 10px; }
+    .rebuild-status { left: 10px; }
+    .legend[hidden] + .rebuild-status { top: 10px; }
+    .scale { left: 10px; bottom: 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head shell">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <h1>Ametsuchi</h1>
+        <p class="head-caption" data-text="worldReview">World review</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button id="open-review" type="button" data-text="openReview">Open review</button>
+      <button id="save-review" class="primary" type="button" data-text="saveReview">Save review</button>
+      <div class="segmented language" role="group" data-aria="language">
+        <button id="language-en" lang="en" type="button" aria-label="English" aria-pressed="true">EN</button>
+        <button id="language-ja" lang="ja" type="button" aria-label="日本語" aria-pressed="false">日本語</button>
+      </div>
+      <input id="review-file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+<div id="fatal" class="shell" hidden><p class="error-box" role="alert" data-text="cannotStart"></p></div>
+<main class="shell" id="review">
+  <div class="world-bar">
+    <div class="variant-switch" id="variant-switch" role="group" data-aria="compare" hidden>
+      <button id="view-a" type="button" aria-pressed="true">A</button>
+      <button id="view-b" type="button" aria-pressed="false">B</button>
+    </div>
+    <span class="revision mono" id="revision"></span>
+    <span id="variant-context" data-text="sameCamera" hidden></span>
+  </div>
+  <section class="view-card" data-aria="worldView">
+    <div class="view-toolbar">
+      <div class="segmented" role="group" data-aria="projection">
+        <button id="orbit" type="button" aria-pressed="true">3D</button>
+        <button id="plan" type="button" aria-pressed="false" data-text="plan">Plan</button>
+      </div>
+      <button id="frame" type="button" data-text="frame" data-title="frameTitle">Fit view</button>
+      <button id="frame-part" type="button" data-text="framePart" data-title="framePartTitle" disabled>Focus part</button>
+      <button id="collision-toggle" type="button" aria-pressed="false" data-text="collision" data-title="collisionTitle">Collision</button>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="surface" tabindex="0" data-aria="sceneCanvas" aria-describedby="camera-help"></canvas>
+      <div class="orientation stage-ui" aria-hidden="true">
+        <i class="axis" id="axis-x"></i><i class="axis" id="axis-z"></i>
+        <b class="axis-label" id="axis-label-x">+X</b><b class="axis-label" id="axis-label-z">−Z</b>
+      </div>
+      <div class="scale stage-ui" aria-hidden="true">
+        <div id="scale-value"></div><div class="scale-line" id="scale-line"></div>
+      </div>
+      <div class="legend stage-ui" id="collision-legend" hidden>
+        <i class="legend-dot"></i><span data-text="collisionLegend">Solid geometry</span>
+      </div>
+      <p class="rebuild-status stage-ui" id="rebuild-status" data-text="linkedRebuild" hidden></p>
+      <div class="empty-stage stage-ui" id="empty-stage" hidden></div>
+      <button id="stage-selection" class="stage-selection mono" type="button" data-title="inspectPart" hidden></button>
+    </div>
+    <div class="view-foot">
+      <span id="camera-help" data-text="orbitHelp"></span>
+      <span class="mono" id="visible-count"></span>
+    </div>
+  </section>
+  <aside class="workspace" data-aria="workspace">
+    <div class="tabs" role="tablist" data-aria="workspace">
+      <button id="parts-tab" type="button" role="tab" aria-controls="parts-panel" aria-selected="true" data-text="parts">Parts</button>
+      <button id="notes-tab" type="button" role="tab" aria-controls="notes-panel" aria-selected="false" tabindex="-1">Notes</button>
+    </div>
+    <section id="parts-panel" class="panel" role="tabpanel" aria-labelledby="parts-tab">
+      <div class="filter-row">
+        <div>
+          <label for="query" data-text="findParts">Find parts</label>
+          <input id="query" type="search" autocomplete="off" data-placeholder="searchHint">
+        </div>
+        <div>
+          <label for="use" data-text="use">Use</label>
+          <select id="use">
+            <option value="all" data-text="all">All</option>
+            <option value="solid" data-text="solid">Solid</option>
+            <option value="scenic" data-text="scenic">Scenic</option>
+            <option value="trigger" data-text="trigger">Trigger</option>
+          </select>
+        </div>
+      </div>
+      <button id="owner-filter" type="button" data-title="clearOwner" hidden></button>
+      <p class="context-row mono" id="result-count"></p>
+      <div class="results" id="results" role="listbox" data-aria="foundParts" tabindex="0">
+        <div id="result-space" aria-hidden="true"></div>
+        <div id="result-items" role="presentation"></div>
+      </div>
+      <div class="inspection" id="inspection">
+        <div id="part-empty">
+          <h2 data-text="selectPart">Select a part</h2>
+          <p id="part-empty-text" data-text="selectHint">Click the model or choose a part from the list to trace its generator and adjust it.</p>
+        </div>
+        <div id="part-panel" hidden>
+          <h2 class="mono" id="part-id"></h2>
+          <dl id="part-facts">
+            <dt data-text="generator">Generator</dt><dd><button id="generator-link" class="mono" type="button" data-title="showSiblings"></button> <span id="generator-form"></span></dd>
+            <dt data-text="kind">Shape / use</dt><dd id="part-kind"></dd>
+            <dt data-text="position">Position</dt><dd class="mono" id="part-position"></dd>
+            <dt id="tags-title" data-text="tags">Tags</dt><dd id="part-tags"></dd>
+          </dl>
+          <p id="part-state" hidden></p>
+          <section class="retouch" id="retouch">
+            <h3 data-text="retouch">Retouch</h3>
+            <span class="offset-label" data-text="offset">Local offset (m)</span>
+            <div class="offsets" role="group" data-aria="offset">
+              <label>X <input type="number" id="offset-x" step="any" inputmode="decimal"></label>
+              <label>Y <input type="number" id="offset-y" step="any" inputmode="decimal"></label>
+              <label>Z <input type="number" id="offset-z" step="any" inputmode="decimal"></label>
+            </div>
+            <div class="retouch-row">
+              <label><input id="tint-enabled" type="checkbox"> <span data-text="tint">Tint</span></label>
+              <input id="tint-color" type="color" data-aria="tintColour">
+              <label><input id="part-hidden" type="checkbox"> <span data-text="hide">Hide part</span></label>
+              <button id="reset-edit" type="button" data-text="resetDraft">Reset draft</button>
+            </div>
+            <p id="tint-status" data-text="tintStatus" hidden></p>
+          </section>
+        </div>
+        <div class="drafts">
+          <button id="save-edits" type="button" data-text="saveEdits" disabled>Download edits</button>
+          <span id="edit-count"></span>
+        </div>
+      </div>
+    </section>
+    <section id="notes-panel" class="panel" role="tabpanel" aria-labelledby="notes-tab" hidden>
+      <h2 data-text="noteHeading">Pin a view</h2>
+      <form class="note-form" id="note-form">
+        <textarea id="pending-note" required data-aria="note" data-placeholder="noteHint"></textarea>
+        <p class="mono" id="note-context"></p>
+        <button id="add-note" class="primary" type="submit" data-text="addNote">Pin note</button>
+      </form>
+      <div id="note-list"></div>
+    </section>
+  </aside>
+</main>
+<div class="toast" id="message" role="status"></div>
+<script>
+"use strict";
+const packet = __AMETSUCHI_DATA__;
+
+const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]
+];
+const add = (a, b) => a.map((value, axis) => value + b[axis]);
+const subtract = (a, b) => a.map((value, axis) => value - b[axis]);
+const multiply = (vector, factor) => vector.map(value => value * factor);
+const length = vector => Math.hypot(...vector);
+const unit = vector => multiply(vector, 1 / length(vector));
+const rotate = ([x, y, z], sine, cosine) => [cosine * x + sine * z, y, cosine * z - sine * x];
+const zeroOffset = [0, 0, 0];
+const defaultTouch = { offset: zeroOffset, tint: null, hidden: false };
+const stationary = { shift: zeroOffset, frameStale: false, geometryStale: false };
+const colourPattern = /^#[0-9a-f]{6}$/i;
+const isVector = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+const unique = values => [...new Set(values)];
+
+const shapeNames = ["block", "cylinder", "ball", "ramp", "roof"];
+const partUses = ["solid", "scenic", "trigger"];
+const drawColors = { solid: 0, scenic: 1, trigger: 2 };
+const sun = unit([-0.45, 0.82, 0.39]);
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function rgb(colour) {
+  const hex = Number.parseInt(colour.slice(1), 16);
+  return [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].map(channel => channel / 255);
+}
+
+function sizeOf(shape) {
+  switch (shape.type) {
+    case "cylinder": return [2 * shape.radius, shape.height, 2 * shape.radius];
+    case "ball": return [2 * shape.radius, 2 * shape.radius, 2 * shape.radius];
+    default: return shape.size;
+  }
+}
+
+function boxAt(at, size, sine, cosine, round) {
+  const halfX = round ? size[0] / 2 : (Math.abs(cosine) * size[0] + Math.abs(sine) * size[2]) / 2;
+  const halfZ = round ? size[2] / 2 : (Math.abs(sine) * size[0] + Math.abs(cosine) * size[2]) / 2;
+  return {
+    min: [at[0] - halfX, at[1], at[2] - halfZ],
+    max: [at[0] + halfX, at[1] + size[1], at[2] + halfZ]
+  };
+}
+
+function envelope(boxes) {
+  if (!boxes.length) return null;
+  const min = [...boxes[0].min];
+  const max = [...boxes[0].max];
+  for (const box of boxes) {
+    for (let axis = 0; axis < 3; axis++) {
+      min[axis] = Math.min(min[axis], box.min[axis]);
+      max[axis] = Math.max(max[axis], box.max[axis]);
+    }
+  }
+  return { min, max };
+}
+
+function boxCenter(box) {
+  return box.min.map((value, axis) => value / 2 + box.max[axis] / 2);
+}
+
+function extent(box) {
+  return subtract(box.max, box.min).map(value => value / 2);
+}
+
+function parseTouch(input) {
+  const { offset = defaultTouch.offset, tint = null, hidden = false } = input;
+  return { offset: [...offset], tint: tint === null ? null : tint.toLowerCase(), hidden };
+}
+
+function createScene({ revision, world, parts }) {
+  const nodes = new Map(world.nodes.map(node => [node.id, node]));
+  const linked = world.nodes.filter(node => node.form.type === "linked-bridge");
+  const linkedAnchors = new Set(linked.flatMap(node => [node.form.from.anchor, node.form.to.anchor]));
+  const attachments = new Set(world.nodes.map(node => node.parent).filter(anchor => anchor?.includes("/")));
+  const touches = new Map((world.touches || []).map(touch => [touch.target, parseTouch(touch)]));
+  const entries = new Map();
+  for (const part of parts) {
+    const { id, owner, at, yaw, shape, colour, use, tags } = part;
+    const size = sizeOf(shape);
+    const sine = Math.sin(yaw);
+    const cosine = Math.cos(yaw);
+    const round = shape.type === "cylinder" || shape.type === "ball";
+    const bounds = boxAt(at, size, sine, cosine, round);
+    entries.set(id, {
+      id, owner, use, shape: shape.type, tags, touch: touches.get(id) || defaultTouch,
+      attached: attachments.has(id) || (id.includes("/") && linkedAnchors.has(id)),
+      linkedAnchor: id.includes("/") && linkedAnchors.has(id),
+      search: [id, owner, nodes.get(owner)?.form.type, shape.type, use, ...tags].join(" ").toLowerCase(),
+      base: {
+        id, at, size, sine, cosine, round, colour, bounds,
+        shape: shape.type, use: drawColors[use], material: tags.includes("water") ? 1 : Number(tags.includes("emissive")) * 2
+      }
+    });
+  }
+  for (const [id, touch] of touches) {
+    if (touch.hidden && !entries.has(id)) {
+      entries.set(id, {
+        id, owner: id.split("/")[0], use: null, shape: null, tags: [], attached: false,
+        search: id.toLowerCase(), touch, base: null
+      });
+    }
+  }
+  return { revision, entries, nodes, linked, bounds: envelope([...entries.values()].flatMap(entry => entry.base ? [entry.base.bounds] : [])) };
+}
+
+function touchShift(entry, touch) {
+  if (!entry.base || touch === entry.touch) return zeroOffset;
+  const local = subtract(touch.offset, entry.touch.offset);
+  return rotate(local, entry.base.sine, entry.base.cosine);
+}
+
+function previewPlacements(scene, drafts) {
+  const cache = new Map();
+  function atNode(owner) {
+    if (cache.has(owner)) return cache.get(owner);
+    const node = scene.nodes.get(owner);
+    const frame = atAnchor(node?.parent);
+    const result = { shift: frame.shift, frameStale: frame.stale, geometryStale: frame.stale };
+    cache.set(owner, result);
+    if (node?.form.type === "linked-bridge") {
+      const endpoints = [atAnchor(node.form.from.anchor), atAnchor(node.form.to.anchor)];
+      result.geometryStale ||= endpoints.some(end => end.stale || end.shift.some(value => value !== 0));
+      result.frameStale = result.geometryStale;
+    }
+    return result;
+  }
+  function atAnchor(anchor) {
+    if (!anchor) return { shift: zeroOffset, stale: false };
+    const owner = anchor.split("/")[0];
+    const placement = atNode(owner);
+    if (anchor === owner) return { shift: placement.shift, stale: placement.frameStale };
+    const touch = drafts.get(anchor);
+    const shift = touch ? add(placement.shift, touchShift(scene.entries.get(anchor), touch)) : placement.shift;
+    return { shift, stale: placement.geometryStale || Boolean(touch?.hidden) };
+  }
+  return drafts.size ? atNode : () => stationary;
+}
+
+function retouchedItem(entry, touch, inherited = zeroOffset) {
+  if (!entry.base) return null;
+  if (touch === entry.touch && inherited === zeroOffset) return entry.base;
+  const { base } = entry;
+  const at = add(base.at, add(inherited, touchShift(entry, touch)));
+  return {
+    ...base, at, colour: touch.tint ?? base.colour,
+    bounds: boxAt(at, base.size, base.sine, base.cosine, base.round)
+  };
+}
+
+function mesh(faces) {
+  const vertices = [];
+  const indices = [];
+  const triangles = [];
+  const smoothVertices = new Map();
+  for (const face of faces) {
+    const points = face.points;
+    const corners = points.map(point => {
+      if (face.normalAt && smoothVertices.has(point)) return smoothVertices.get(point);
+      const index = vertices.length / 6;
+      vertices.push(...point, ...(face.normalAt ? face.normalAt(point) : face.normal));
+      if (face.normalAt) smoothVertices.set(point, index);
+      return index;
+    });
+    for (let index = 1; index < points.length - 1; index++) {
+      const a = points[0], b = points[index], c = points[index + 1];
+      triangles.push({ a, ab: subtract(b, a), ac: subtract(c, a) });
+      indices.push(corners[0], corners[index], corners[index + 1]);
+    }
+  }
+  return { faces, triangles, vertices: new Float32Array(vertices), indices: new Uint16Array(indices) };
+}
+
+function face(points, normalAt) {
+  const [a, b, c] = points;
+  return { points, normal: unit(cross(subtract(b, a), subtract(c, a))), normalAt };
+}
+
+function buildMeshes() {
+  const a = [-0.5, 0, -0.5], b = [0.5, 0, -0.5], c = [0.5, 0, 0.5], d = [-0.5, 0, 0.5];
+  const e = [-0.5, 1, -0.5], f = [0.5, 1, -0.5], g = [0.5, 1, 0.5], h = [-0.5, 1, 0.5];
+  const ridgeLeft = [-0.5, 1, 0], ridgeRight = [0.5, 1, 0];
+  const body = {
+    block: [[a, b, c, d], [e, h, g, f], [a, e, f, b], [b, f, g, c], [c, g, h, d], [d, h, e, a]],
+    ramp: [[a, b, c, d], [c, g, h, d], [a, h, g, b], [b, g, c], [d, h, a]],
+    roof: [[a, b, c, d], [a, ridgeLeft, ridgeRight, b], [c, ridgeRight, ridgeLeft, d], [b, ridgeRight, c], [d, ridgeLeft, a]]
+  };
+  const ring = (sides, radius, y) => Array.from({ length: sides }, (_, index) => {
+    const angle = 2 * Math.PI * index / sides;
+    return [radius * Math.cos(angle), y, radius * Math.sin(angle)];
+  });
+  const join = (low, high, normalAt) => low.map((point, index) => {
+    const next = (index + 1) % low.length;
+    return face([point, high[index], high[next], low[next]], normalAt);
+  });
+  const bottom = ring(16, 0.5, 0);
+  const top = ring(16, 0.5, 1);
+  const cylinder = [face(bottom), face([...top].reverse()), ...join(bottom, top, ([x, , z]) => [2 * x, 0, 2 * z])];
+  const ball = [];
+  const radial = ([x, y, z]) => [2 * x, 2 * y - 1, 2 * z];
+  let prior = null;
+  for (let band = 1; band < 7; band++) {
+    const angle = Math.PI * band / 7;
+    const next = ring(16, 0.5 * Math.sin(angle), 0.5 * (1 - Math.cos(angle)));
+    if (prior) ball.push(...join(prior, next, radial));
+    else next.forEach((point, index) => ball.push(face([[0, 0, 0], point, next[(index + 1) % next.length]], radial)));
+    prior = next;
+  }
+  prior.forEach((point, index) => ball.push(face([[0, 1, 0], prior[(index + 1) % prior.length], point], radial)));
+  return {
+    block: mesh(body.block.map(points => face(points))),
+    ramp: mesh(body.ramp.map(points => face(points))),
+    roof: mesh(body.roof.map(points => face(points))),
+    cylinder: mesh(cylinder),
+    ball: mesh(ball)
+  };
+}
+
+const meshes = buildMeshes();
+
+function cameraAxes(camera) {
+  if (camera.projection === "plan") return { right: [1, 0, 0], up: [0, 0, -1], back: [0, 1, 0] };
+  const sine = Math.sin(camera.angle);
+  const cosine = Math.cos(camera.angle);
+  const altitude = Math.cos(camera.elevation);
+  const right = [cosine, 0, -sine];
+  const back = [sine * altitude, Math.sin(camera.elevation), cosine * altitude];
+  return { right, back, up: cross(back, right) };
+}
+
+function fitBounds(box, camera, aspect) {
+  const { right, up } = cameraAxes(camera);
+  const half = extent(box);
+  const width = dot(right.map(Math.abs), half);
+  const height = dot(up.map(Math.abs), half);
+  return { ...camera, target: boxCenter(box), span: Math.max(0.000001, width / aspect, height) * 1.17 };
+}
+
+function niceStep(value) {
+  const unit = 10 ** Math.floor(Math.log10(value));
+  const scaled = value / unit;
+  return unit * (scaled < 2 ? 1 : scaled < 5 ? 2 : 5);
+}
+
+function rayBox(start, direction, box, far) {
+  let near = 0;
+  for (let axis = 0; axis < 3; axis++) {
+    const delta = direction[axis];
+    const from = start[axis];
+    if (Math.abs(delta) < 1e-14) {
+      if (from < box.min[axis] || from > box.max[axis]) return false;
+      continue;
+    }
+    const first = (box.min[axis] - from) / delta;
+    const last = (box.max[axis] - from) / delta;
+    near = Math.max(near, Math.min(first, last));
+    far = Math.min(far, Math.max(first, last));
+    if (far < near) return false;
+  }
+  return true;
+}
+
+function rayMesh(start, direction, item, far) {
+  const unplace = vector => rotate(vector, -item.sine, item.cosine).map((value, axis) => value / item.size[axis]);
+  const localStart = unplace(subtract(start, item.at));
+  const localDirection = unplace(direction);
+  const epsilon = length(localDirection) * Number.EPSILON;
+  let nearest = far;
+  for (const { a, ab, ac } of meshes[item.shape].triangles) {
+    const p = cross(localDirection, ac);
+    const determinant = dot(ab, p);
+    if (determinant <= epsilon) continue;
+    const relative = subtract(localStart, a);
+    const u = dot(relative, p) / determinant;
+    if (u < 0 || u > 1) continue;
+    const q = cross(relative, ab);
+    const v = dot(localDirection, q) / determinant;
+    if (v < 0 || u + v > 1) continue;
+    const distance = dot(ac, q) / determinant;
+    if (distance >= 0 && distance < nearest) nearest = distance;
+  }
+  return nearest;
+}
+
+function pickAt(point, view, items) {
+  const offsetX = (2 * point.x / view.width - 1) * view.spanX;
+  const offsetY = (1 - 2 * point.y / view.height) * view.span;
+  const offset = add(multiply(view.right, offsetX), multiply(view.up, offsetY));
+  const start = add(add(view.target, offset), multiply(view.back, view.depth));
+  const direction = multiply(view.back, -1);
+  let nearest = view.depth * 2;
+  let picked = null;
+  for (const item of items) {
+    if (!rayBox(start, direction, item.bounds, nearest)) continue;
+    const hit = rayMesh(start, direction, item, nearest);
+    if (hit < nearest) {
+      nearest = hit;
+      picked = item.id;
+    }
+  }
+  return picked;
+}
+
+const gridVertex = `#version 300 es
+void main() {
+  vec2 points[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+  gl_Position = vec4(points[gl_VertexID], 0.0, 1.0);
+}`;
+
+const gridFragment = `#version 300 es
+precision highp float;
+uniform vec2 u_resolution;
+uniform vec2 u_span;
+uniform vec3 u_right, u_up, u_back, u_target;
+uniform vec2 u_phase;
+uniform float u_floor, u_step;
+out vec4 pixel;
+
+float grid(vec2 point, float stepSize) {
+  vec2 cell = point / stepSize;
+  vec2 dist = abs(fract(cell + 0.5) - 0.5) / max(fwidth(cell), vec2(0.0001));
+  return 1.0 - smoothstep(0.0, 1.25, min(dist.x, dist.y));
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_resolution;
+  vec2 screen = (uv * 2.0 - 1.0) * u_span;
+  vec3 point = u_target + screen.x * u_right + screen.y * u_up;
+  point += ((u_floor - point.y) / u_back.y) * u_back;
+  float vignette = smoothstep(0.3, 0.82, length(uv - vec2(0.46, 0.58)));
+  vec3 background = mix(vec3(0.077, 0.135, 0.158), vec3(0.142, 0.226, 0.227), uv.y);
+  float minor = grid(point.xz + u_phase, u_step);
+  float major = grid(point.xz + u_phase, u_step * 5.0);
+  vec3 ruled = background * (1.0 - vignette * 0.28) + vec3(0.12, 0.19, 0.18) * (0.21 * minor + 0.43 * major);
+  pixel = vec4(ruled, 1.0);
+}`;
+
+const partVertex = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec3 normal;
+layout(location = 2) in vec3 base;
+layout(location = 3) in vec3 size;
+layout(location = 4) in vec2 turn;
+layout(location = 5) in vec3 colour;
+layout(location = 6) in vec3 attributes;
+uniform vec3 u_target, u_right, u_up, u_back;
+uniform vec3 u_spanDepth;
+out vec3 v_point, v_normal;
+out float v_height;
+flat out vec3 v_colour, v_attributes;
+
+vec3 rotateYaw(vec3 vector) {
+  return vec3(turn.y * vector.x + turn.x * vector.z, vector.y, turn.y * vector.z - turn.x * vector.x);
+}
+
+void main() {
+  v_point = base + rotateYaw(position * size);
+  v_normal = normalize(rotateYaw(normal / size));
+  v_height = position.y;
+  v_colour = colour;
+  v_attributes = attributes;
+  vec3 relative = v_point - u_target;
+  vec3 cameraPoint = vec3(dot(relative, u_right), dot(relative, u_up), -dot(relative, u_back));
+  gl_Position = vec4(cameraPoint / u_spanDepth, 1.0);
+}`;
+
+const partFragment = `#version 300 es
+precision highp float;
+in vec3 v_point, v_normal;
+in float v_height;
+flat in vec3 v_colour, v_attributes;
+uniform vec3 u_light, u_back, u_target;
+uniform float u_choice, u_collision, u_span;
+out vec4 pixel;
+
+void main() {
+  vec3 normal = normalize(v_normal);
+  vec3 colour = v_colour;
+  float use = v_attributes.x;
+  float material = v_attributes.y;
+  float sun = max(dot(normal, u_light), 0.0);
+  float sky = normal.y * 0.5 + 0.5;
+  float up = smoothstep(0.0, 1.0, v_height);
+  float front = max(dot(u_back, normal), 0.0);
+  float rim = pow(1.0 - front, 2.5);
+  if (use > 1.5) colour = mix(colour, vec3(0.80, 0.68, 0.92), 0.22);
+  if (u_collision > 0.5) {
+    float value = dot(colour, vec3(0.25, 0.61, 0.14));
+    colour = use < 0.5 ? mix(colour, vec3(0.34, 0.86, 0.68), 0.84) : vec3(value * 0.34 + 0.13) * vec3(0.80, 1.06, 1.11);
+    material = 0.0;
+  }
+  bool selected = abs(v_attributes.z - u_choice) < 0.1;
+  if (selected) colour = mix(colour, vec3(1.0, 0.71, 0.40), 0.72);
+  vec3 lit = colour * (0.51 + 0.38 * sun + 0.15 * sky + 0.06 * up);
+  lit += 0.05 * sky * vec3(0.56, 0.85, 0.94);
+  if (material > 0.5 && material < 1.5 && !selected) {
+    float wave = sin(v_point.x * 0.9 + v_point.z * 2.4 + sin(v_point.x * 0.8)) * 0.8;
+    float waveDetail = 1.0 - smoothstep(0.12, 0.8, fwidth(v_point.x) + fwidth(v_point.z));
+    float specular = pow(max(dot(normal, normalize(u_back + u_light)), 0.0), 12.0);
+    lit += sky * vec3(0.18, 0.39, 0.48) * (0.15 + 0.12 * wave * waveDetail + 0.48 * specular);
+  }
+  if (material > 1.5) lit = mix(lit, colour * 0.95 + vec3(0.08), 0.78);
+  if (selected) lit += rim * vec3(0.16, 0.12, 0.06);
+  float haze = clamp(-dot(v_point - u_target, u_back) / u_span, 0.0, 2.5) * 0.055;
+  pixel = vec4(mix(lit, vec3(0.22, 0.33, 0.34), haze), 1.0);
+}`;
+
+function linkProgram(gl, vertex, fragment, uniforms) {
+  function shader(type, source) {
+    const result = gl.createShader(type);
+    gl.shaderSource(result, source);
+    gl.compileShader(result);
+    if (!gl.getShaderParameter(result, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(result));
+    return result;
+  }
+
+  const program = gl.createProgram();
+  const vert = shader(gl.VERTEX_SHADER, vertex);
+  const frag = shader(gl.FRAGMENT_SHADER, fragment);
+  gl.attachShader(program, vert);
+  gl.attachShader(program, frag);
+  gl.linkProgram(program);
+  gl.deleteShader(vert);
+  gl.deleteShader(frag);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  const slots = {};
+  for (const name of uniforms) slots[name] = gl.getUniformLocation(program, "u_" + name);
+  return { program, slots };
+}
+
+function gridPhase(origin, step) {
+  return [origin[0] % (5 * step), origin[2] % (5 * step)];
+}
+
+function makeGLRenderer(canvas, gl) {
+  const grid = linkProgram(gl, gridVertex, gridFragment, ["resolution", "span", "right", "up", "back", "target", "phase", "floor", "step"]);
+  const parts = linkProgram(gl, partVertex, partFragment, ["target", "right", "up", "back", "spanDepth", "light", "choice", "collision", "span"]);
+  const gridArray = gl.createVertexArray();
+  const perInstance = [3, 3, 2, 3, 3];
+  const stride = perInstance.reduce((sum, count) => sum + count, 0);
+  const groups = new Map();
+  const choices = new Map();
+  for (const [type, mesh] of Object.entries(meshes)) {
+    const array = gl.createVertexArray();
+    const positions = gl.createBuffer();
+    const elements = gl.createBuffer();
+    const instances = gl.createBuffer();
+    gl.bindVertexArray(array);
+    gl.bindBuffer(gl.ARRAY_BUFFER, positions);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
+    for (let index = 0; index < 2; index++) {
+      gl.enableVertexAttribArray(index);
+      gl.vertexAttribPointer(index, 3, gl.FLOAT, false, 24, index * 12);
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+    let offset = 0;
+    for (const [index, count] of perInstance.entries()) {
+      const slot = index + 2;
+      gl.enableVertexAttribArray(slot);
+      gl.vertexAttribPointer(slot, count, gl.FLOAT, false, stride * 4, offset * 4);
+      gl.vertexAttribDivisor(slot, 1);
+      offset += count;
+    }
+    groups.set(type, { array, instances, indexCount: mesh.indices.length, count: 0 });
+  }
+
+  return {
+    kind: "WebGL2",
+    setItems(items, origin) {
+      const batches = new Map(shapeNames.map(type => [type, []]));
+      choices.clear();
+      items.forEach((item, index) => {
+        batches.get(item.shape).push(item);
+        choices.set(item.id, index + 1);
+      });
+      for (const [type, batch] of batches) {
+        const group = groups.get(type);
+        group.count = batch.length;
+        const data = new Float32Array(batch.length * stride);
+        batch.forEach((item, index) => {
+          data.set([
+            ...subtract(item.at, origin), ...item.size, item.sine, item.cosine,
+            ...rgb(item.colour), item.use, item.material, choices.get(item.id)
+          ], index * stride);
+        });
+        gl.bindBuffer(gl.ARRAY_BUFFER, group.instances);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      }
+    },
+    draw(view, selected, collision) {
+      const focus = subtract(view.target, view.origin);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(grid.program);
+      gl.bindVertexArray(gridArray);
+      gl.uniform2f(grid.slots.resolution, canvas.width, canvas.height);
+      gl.uniform2f(grid.slots.span, view.spanX, view.span);
+      gl.uniform3fv(grid.slots.right, view.right);
+      gl.uniform3fv(grid.slots.up, view.up);
+      gl.uniform3fv(grid.slots.back, view.back);
+      gl.uniform3fv(grid.slots.target, focus);
+      gl.uniform2fv(grid.slots.phase, gridPhase(view.origin, view.step));
+      gl.uniform1f(grid.slots.floor, view.ground - view.origin[1]);
+      gl.uniform1f(grid.slots.step, view.step);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(parts.program);
+      gl.uniform3fv(parts.slots.target, focus);
+      gl.uniform3fv(parts.slots.right, view.right);
+      gl.uniform3fv(parts.slots.up, view.up);
+      gl.uniform3fv(parts.slots.back, view.back);
+      gl.uniform3f(parts.slots.spanDepth, view.spanX, view.span, view.depth);
+      gl.uniform3fv(parts.slots.light, sun);
+      gl.uniform1f(parts.slots.choice, choices.get(selected) ?? -1);
+      gl.uniform1f(parts.slots.collision, Number(collision));
+      gl.uniform1f(parts.slots.span, view.span);
+      for (const group of groups.values()) {
+        if (!group.count) continue;
+        gl.bindVertexArray(group.array);
+        gl.drawElementsInstanced(gl.TRIANGLES, group.indexCount, gl.UNSIGNED_SHORT, 0, group.count);
+      }
+    }
+  };
+}
+
+function makeCanvasRenderer(canvas, context) {
+  let items = [];
+  const layer = document.createElement("canvas");
+  const layerContext = layer.getContext("2d");
+  const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+  let image, colors, depths;
+
+  function pack(colour) {
+    const [r, g, b] = colour.map(channel => Math.round(clamp(channel, 0, 1) * 255));
+    return littleEndian ? (255 << 24) | (b << 16) | (g << 8) | r : (r << 24) | (g << 16) | (b << 8) | 255;
+  }
+
+  function resetLayer(width, height) {
+    if (!image || layer.width !== width || layer.height !== height) {
+      layer.width = width;
+      layer.height = height;
+      image = layerContext.createImageData(layer.width, layer.height);
+      colors = new Uint32Array(image.data.buffer);
+      depths = new Float64Array(colors.length);
+    }
+    colors.fill(0);
+    depths.fill(-Infinity);
+  }
+
+  function sample(index, depth, color) {
+    if (depth <= depths[index]) return;
+    depths[index] = depth;
+    colors[index] = color;
+  }
+
+  function fillTriangle(a, b, c, color) {
+    const edge = (p, q, x, y) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]);
+    const area = edge(a, b, c[0], c[1]);
+    if (area === 0) return;
+    if (area < 0) [b, c] = [c, b];
+    const inverseArea = 1 / Math.abs(area);
+    const left = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0])));
+    const right = Math.min(layer.width - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+    const top = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1])));
+    const bottom = Math.min(layer.height - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    const advanceA = b[1] - c[1], advanceB = c[1] - a[1], advanceC = a[1] - b[1];
+    for (let y = top; y <= bottom; y++) {
+      let wa = edge(b, c, left + 0.5, y + 0.5);
+      let wb = edge(c, a, left + 0.5, y + 0.5);
+      let wc = edge(a, b, left + 0.5, y + 0.5);
+      let index = y * layer.width + left;
+      for (let x = left; x <= right; x++, index++) {
+        if (wa >= 0 && wb >= 0 && wc >= 0) {
+          const depth = (wa * a[2] + wb * b[2] + wc * c[2]) * inverseArea;
+          sample(index, depth, color);
+        }
+        wa += advanceA;
+        wb += advanceB;
+        wc += advanceC;
+      }
+    }
+  }
+
+  function drawGrid(view, project) {
+    const gradient = context.createLinearGradient(0, 0, 0, view.height);
+    gradient.addColorStop(0, "#263b3b");
+    gradient.addColorStop(1, "#15272e");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, view.width, view.height);
+    const center = add(view.target, multiply(view.back, (view.ground - view.target[1]) / view.back[1]));
+    const count = Math.ceil(Math.max(view.spanX, view.span) / (view.back[1] * view.step)) + 2;
+    const reach = count * view.step;
+    for (const axis of [0, 2]) {
+      const across = 2 - axis;
+      const on = Math.round(center[axis] / view.step);
+      for (let step = -count; step <= count; step++) {
+        const first = [...center];
+        const last = [...center];
+        first[axis] = last[axis] = (on + step) * view.step;
+        first[across] -= reach;
+        last[across] += reach;
+        context.strokeStyle = (on + step) % 5 === 0 ? "#88b5a733" : "#88b5a719";
+        context.beginPath();
+        context.moveTo(...project(first));
+        context.lineTo(...project(last));
+        context.stroke();
+      }
+    }
+  }
+
+  return {
+    kind: "Canvas 2D",
+    setItems(visible) { items = visible; },
+    draw(view, selected, collision) {
+      const density = canvas.width * canvas.height <= 190000 ? 2 : 1;
+      const scaleX = canvas.width * density / view.width;
+      const scaleY = canvas.height * density / view.height;
+      context.setTransform(scaleX / density, 0, 0, scaleY / density, 0, 0);
+      const pixels = view.height / (2 * view.span);
+      const project = (world, includeDepth = false) => {
+        const relative = subtract(world, view.target);
+        const x = view.width / 2 + dot(relative, view.right) * pixels;
+        const y = view.height / 2 - dot(relative, view.up) * pixels;
+        return includeDepth ? [x * scaleX, y * scaleY, dot(relative, view.back)] : [x, y];
+      };
+      drawGrid(view, project);
+      resetLayer(canvas.width * density, canvas.height * density);
+      for (const item of items) {
+        const center = boxCenter(item.bounds);
+        const [x, y] = project(center);
+        const radius = length(extent(item.bounds)) * pixels;
+        if (x + radius < 0 || x - radius > view.width || y + radius < 0 || y - radius > view.height) continue;
+        let colour = rgb(item.colour);
+        if (collision) {
+          const value = dot(colour, [0.25, 0.61, 0.14]) * 0.34 + 0.13;
+          colour = item.use === 0 ? [0.34, 0.86, 0.68] : [0.80 * value, 1.06 * value, 1.11 * value];
+        }
+        if (item.id === selected) colour = [1.0, 0.71, 0.40];
+        if (radius < 0.75) {
+          const column = Math.floor(x * scaleX);
+          const row = Math.floor(y * scaleY);
+          if (column >= 0 && row >= 0 && column < layer.width && row < layer.height) {
+            sample(row * layer.width + column, dot(subtract(center, view.target), view.back), pack(colour));
+          }
+          continue;
+        }
+        for (const { points, normal } of meshes[item.shape].faces) {
+          const normalScaled = normal.map((value, axis) => value / item.size[axis]);
+          const worldNormal = unit(rotate(normalScaled, item.sine, item.cosine));
+          if (dot(worldNormal, view.back) <= 0) continue;
+          const glow = !collision && item.material === 2 ? 0.31 : 0.05 * Math.max(0, worldNormal[1]);
+          const light = 0.53 + 0.38 * Math.max(0, dot(worldNormal, sun)) + glow;
+          const color = pack(colour.map((channel, axis) => {
+            const water = !collision && item.material === 1 && axis > 0 ? 0.07 * Math.max(0, worldNormal[1]) : 0;
+            return channel * light + 0.035 + water;
+          }));
+          const polygon = points.map(point => {
+            const local = point.map((value, axis) => value * item.size[axis]);
+            return project(add(item.at, rotate(local, item.sine, item.cosine)), true);
+          });
+          for (let index = 1; index < polygon.length - 1; index++) {
+            fillTriangle(polygon[0], polygon[index], polygon[index + 1], color);
+          }
+        }
+      }
+      layerContext.putImageData(image, 0, 0);
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.drawImage(layer, 0, 0, canvas.width, canvas.height);
+    }
+  };
+}
+
+const strings = {
+  worldReview: ["World review", "世界のレビュー"],
+  language: ["Language", "言語"],
+  openReview: ["Open review", "レビューを開く"],
+  saveReview: ["Save review", "レビューを保存"],
+  cannotStart: ["Could not open this world review.", "世界のレビューを開けませんでした。"],
+  compare: ["Compare revisions", "版の比較"],
+  sameCamera: ["Shared viewpoint", "同じ視点で比較"],
+  revision: ["Revision {0}", "版 {0}"],
+  worldView: ["World view", "世界の表示"],
+  projection: ["Projection", "表示方法"],
+  plan: ["Plan", "平面図"],
+  frame: ["Fit view", "全景"],
+  frameTitle: ["Fit the visible parts (F)", "表示中の部品を画面に収める（F）"],
+  framePart: ["Focus part", "部品に寄る"],
+  framePartTitle: ["Frame the selected part (Shift+F)", "選んだ部品を画面に収める（Shift+F）"],
+  inspectPart: ["Open the selected part in the inspector", "選んだ部品の詳細を開く"],
+  collision: ["Collision", "当たり判定"],
+  collisionTitle: ["Highlight solid geometry", "当たり判定の対象を強調する"],
+  collisionLegend: ["Solid geometry", "当たり判定の対象"],
+  sceneCanvas: ["World view. Arrow keys move the view. Plus and minus zoom. F fits the view.", "世界の表示。矢印キーで視点を動かす。＋／−で拡大・縮小。F で全景。"],
+  orbitHelp: ["Drag to orbit · Shift-drag to pan · Scroll or pinch to zoom", "ドラッグで回転 · Shift＋ドラッグで平行移動 · スクロール／ピンチで拡大・縮小"],
+  planHelp: ["Drag to pan · Scroll or pinch to zoom", "ドラッグで移動 · スクロール／ピンチで拡大・縮小"],
+  visibleCount: ["{0} / {1} visible", "{0} / {1} 部品を表示"],
+  workspace: ["Review tools", "レビューの道具"],
+  parts: ["Parts", "部品"],
+  notes: ["Notes", "メモ"],
+  notesCount: ["Notes ({0})", "メモ（{0}）"],
+  findParts: ["Find parts", "部品を探す"],
+  searchHint: ["Part, generator, or tag", "部品・生成元・タグ"],
+  use: ["Use", "用途"],
+  all: ["All", "すべて"],
+  solid: ["Solid", "当たり判定"],
+  scenic: ["Scenic", "景観"],
+  trigger: ["Trigger", "トリガー"],
+  block: ["Block", "直方体"],
+  ramp: ["Ramp", "斜面"],
+  roof: ["Roof", "切妻屋根"],
+  cylinder: ["Cylinder", "円柱"],
+  ball: ["Sphere", "球"],
+  house: ["House", "家"],
+  grove: ["Grove", "林"],
+  bridge: ["Bridge", "橋"],
+  "linked-bridge": ["Linked bridge", "両端を接続した橋"],
+  terrain: ["Terrain", "地形"],
+  street: ["Street", "街並み"],
+  group: ["Group", "グループ"],
+  clearOwner: ["Show all generators", "生成元の絞り込みを解除"],
+  foundParts: ["Matching parts", "該当する部品"],
+  matches: ["{0} matches", "{0} 件"],
+  noMatches: ["No matching parts.", "条件に合う部品がありません。"],
+  noGeometry: ["No parts to show.", "表示できる部品がありません。"],
+  selectPart: ["Select a part", "部品を選ぶ"],
+  selectHint: ["Click the model or choose a part from the list to trace its generator and adjust it.", "画面か一覧で部品を選ぶと、生成元をたどり、色や位置を調整できます。"],
+  missingPart: ["{0} is absent from this revision.", "この版に {0} はありません。"],
+  generator: ["Generator", "生成元"],
+  showSiblings: ["Show parts from this generator", "この生成元の部品を表示"],
+  kind: ["Shape / use", "形状・用途"],
+  position: ["Position", "座標"],
+  tags: ["Tags", "タグ"],
+  retouch: ["Retouch", "部品を調整"],
+  offset: ["Local offset (m)", "部品の向きに沿った移動量（m）"],
+  tint: ["Tint", "色を指定"],
+  tintColour: ["Tint colour", "指定する色"],
+  hide: ["Hide part", "部品を隠す"],
+  hidden: ["Hidden", "非表示"],
+  hiddenSource: ["Apply and rebuild to see this part after restoring it.", "表示し直した部品は、CLI で編集を適用してから確認できます。"],
+  hiddenDraft: ["Hidden in this draft.", "この下書きでは部品を隠しています。"],
+  anchorsParts: ["Attached nodes follow this part when it moves. Hiding it would remove their anchor.",
+    "この部品を動かすと、ここを基準にしているノードも移動します。接続先として使われているため、非表示にはできません。"],
+  bridgeAnchor: ["This part anchors a linked bridge. Moving it requires a rebuild.",
+    "この部品は橋の接続先です。動かした後の橋の形は、CLI で編集を適用してから確認できます。"],
+  linkedRebuild: ["Rebuild with the CLI to see the affected bridges.", "つないだ橋の形は、CLI で編集を適用してから確認できます。"],
+  rebuild: ["Rebuild", "再生成"],
+  linkMissing: ["The linked part is absent from this review.", "リンク先の部品がこのレビューにありません。"],
+  filteredPart: ["Outside the current filter.", "現在の絞り込みの範囲外です。"],
+  tintStatus: ["Apply and rebuild to see the generator's original colour.", "生成元の色は、CLI で編集を適用してから確認できます。"],
+  invalidOffset: ["Enter offsets and a resulting position within ±1,000,000,000 m.", "移動量と移動後の座標を ±1,000,000,000 m の範囲内に収めてください。"],
+  resetDraft: ["Reset draft", "下書きを戻す"],
+  saveEdits: ["Download edits", "編集 JSON を保存"],
+  editCount: ["{0} part edits", "{0} 部品の編集"],
+  noteHeading: ["Pin a view", "今の視点にメモを残す"],
+  note: ["Review note", "メモ"],
+  noteHint: ["What should be kept or changed here?", "ここをどう残すか、どこを直すか。"],
+  addNote: ["Pin note", "メモを留める"],
+  revisit: ["Go to view", "この視点へ"],
+  removeNote: ["Remove", "削除"],
+  noSelection: ["Whole view", "視点のみ"],
+  reviewSaved: ["Review downloaded.", "レビューを保存しました。"],
+  editsSaved: ["Edits downloaded for this revision.", "この版の編集 JSON を保存しました。"],
+  reviewOpened: ["Review opened.", "レビューを開きました。"],
+  invalidReview: ["Could not read this review file.", "このレビューファイルは開けませんでした。"],
+  mismatchedReview: ["Open the same revision or A/B pair before loading this review.", "同じ版、または同じ二つの版を開いてからレビューを読み込んでください。"],
+  canvasFallback: ["Canvas 2D", "Canvas 2D"],
+  noRenderer: ["This browser could not draw the scene.", "このブラウザーでは表示できません。"]
+};
+
+function storageGet(key) {
+  try { return localStorage.getItem(key); }
+  catch { return null; }
+}
+
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); }
+  catch { /* File URLs may not have storage. Review downloads are portable. */ }
+}
+
+const savedLanguage = storageGet("ametsuchi/language");
+let language = savedLanguage === "ja" || savedLanguage === "en" ? savedLanguage : navigator.language.startsWith("ja") ? "ja" : "en";
+const tr = (key, ...values) => (strings[key]?.[language === "ja" ? 1 : 0] ?? key).replace(/\{(\d+)\}/g, (_, index) => String(values[index]));
+let countFormat, measurementFormat;
+const formatted = value => countFormat.format(value);
+const setPressed = (id, value) => $(id).setAttribute("aria-pressed", value);
+
+let scenes, scenesByRevision, revisions, worldBounds, worldStore;
+let state, surface, renderer, renderOrigin;
+let matches = [], visible = [], visibleById = new Map(), visibleBounds = null;
+let placementForOwner = () => stationary;
+const shiftForOwner = owner => placementForOwner(owner).shift;
+let pendingDraw = 0, persistTimer = 0, toastTimer = 0;
+let cursor = -1, invalidEdit = false;
+let pointers = new Map();
+let gestureMoved = false;
+
+const current = () => scenesByRevision.get(state.revision);
+const currentDrafts = () => state.drafts.get(state.revision);
+const currentEntry = () => current().entries.get(state.selection);
+const offsetInputs = () => [$("offset-x"), $("offset-y"), $("offset-z")];
+const stageDimensions = () => ({ width: Math.max(1, surface.clientWidth), height: Math.max(1, surface.clientHeight) });
+
+function currentTouch(entry) {
+  return currentDrafts().get(entry.id) ?? entry.touch;
+}
+
+function setLanguage(value) {
+  language = value;
+  storageSet("ametsuchi/language", value);
+  translateStatic();
+  syncUI();
+  requestDraw();
+}
+
+function translateStatic() {
+  countFormat = new Intl.NumberFormat(language);
+  measurementFormat = new Intl.NumberFormat(language, { maximumSignificantDigits: 8 });
+  document.documentElement.lang = language;
+  document.title = "Ametsuchi · " + tr("worldReview");
+  for (const node of document.querySelectorAll("[data-text]")) node.textContent = tr(node.dataset.text);
+  for (const node of document.querySelectorAll("[data-title]")) node.title = tr(node.dataset.title);
+  for (const node of document.querySelectorAll("[data-placeholder]")) node.placeholder = tr(node.dataset.placeholder);
+  for (const node of document.querySelectorAll("[data-aria]")) node.setAttribute("aria-label", tr(node.dataset.aria));
+  setPressed("language-en", language === "en");
+  setPressed("language-ja", language === "ja");
+}
+
+function say(message) {
+  $("message").textContent = tr(message);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("message").textContent = ""; }, 5200);
+}
+
+function localView() {
+  const dimensions = stageDimensions();
+  const axes = cameraAxes(state.camera);
+  const { target, span } = state.camera;
+  const content = visibleBounds ?? worldBounds;
+  return {
+    ...dimensions, ...axes, target, span, spanX: span * dimensions.width / dimensions.height,
+    depth: Math.abs(dot(subtract(boxCenter(content), target), axes.back)) + length(extent(content)) + 1,
+    origin: renderOrigin, ground: worldBounds.min[1], step: niceStep(span / 5)
+  };
+}
+
+function requestDraw() {
+  if (!pendingDraw) pendingDraw = requestAnimationFrame(drawScene);
+}
+
+function drawScene() {
+  pendingDraw = 0;
+  const view = localView();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const width = Math.round(view.width * dpr);
+  const height = Math.round(view.height * dpr);
+  if (surface.width !== width) surface.width = width;
+  if (surface.height !== height) surface.height = height;
+  // Keep centimetre-scale geometry resolvable after zooming into a distant part.
+  if (length(subtract(view.target, renderOrigin)) > view.span * 256) {
+    renderOrigin = [...view.target];
+    view.origin = renderOrigin;
+    renderer.setItems(visible, renderOrigin);
+  }
+  renderer.draw(view, state.selection, state.filter.collision);
+  drawScale(view);
+}
+
+function drawScale(view) {
+  const scale = niceStep(view.span * Math.min(0.6, 175 / view.height));
+  $("scale-value").textContent = measurementFormat.format(scale) + " m";
+  $("scale-line").style.width = Math.round(scale * view.height / (2 * view.span)) + "px";
+  for (const [suffix, direction] of [["x", [1, 0, 0]], ["z", [0, 0, -1]]]) {
+    const angle = Math.atan2(-dot(direction, view.up), dot(direction, view.right));
+    $("axis-" + suffix).style.transform = "rotate(" + angle + "rad)";
+    $("axis-label-" + suffix).style.transform = "translate(calc(-50% + " + (24 * Math.cos(angle)) + "px), calc(-50% + " + (24 * Math.sin(angle)) + "px))";
+  }
+}
+
+function rebuildContent(resetScroll = false) {
+  const { query, owner, use } = state.filter;
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const drafts = currentDrafts();
+  placementForOwner = previewPlacements(current(), drafts);
+  matches = [];
+  visible = [];
+  visibleById = new Map();
+  for (const entry of current().entries.values()) {
+    if (owner !== null && entry.owner !== owner) continue;
+    if (use !== "all" && entry.use !== use) continue;
+    if (!terms.every(term => entry.search.includes(term))) continue;
+    matches.push(entry);
+    const touch = drafts.get(entry.id) ?? entry.touch;
+    if (touch.hidden || !entry.base || placementForOwner(entry.owner).geometryStale) continue;
+    const item = retouchedItem(entry, touch, shiftForOwner(entry.owner));
+    visible.push(item);
+    visibleById.set(item.id, item);
+  }
+  visibleBounds = envelope(visible.map(item => item.bounds));
+  if (resetScroll) {
+    $("results").scrollTop = 0;
+    cursor = matches.findIndex(entry => entry.id === state.selection);
+  }
+  renderer.setItems(visible, renderOrigin);
+  syncSceneControls();
+  renderResults();
+  requestDraw();
+}
+
+function syncSceneControls() {
+  setPressed("orbit", state.camera.projection === "orbit");
+  setPressed("plan", state.camera.projection === "plan");
+  setPressed("collision-toggle", state.filter.collision);
+  $("collision-legend").hidden = !state.filter.collision;
+  $("rebuild-status").hidden = !current().linked.some(node => placementForOwner(node.id).geometryStale);
+  $("camera-help").textContent = tr(state.camera.projection === "plan" ? "planHelp" : "orbitHelp");
+  $("camera-help").title = renderer.kind;
+  const fallback = renderer.kind === "Canvas 2D" ? " · " + tr("canvasFallback") : "";
+  $("visible-count").textContent = tr("visibleCount", formatted(visible.length), formatted(current().entries.size)) + fallback;
+  $("empty-stage").hidden = visible.length > 0;
+  $("empty-stage").textContent = tr(matches.length ? "noGeometry" : "noMatches");
+  $("frame-part").disabled = !visibleById.has(state.selection);
+  $("stage-selection").hidden = state.selection === null;
+  $("stage-selection").textContent = state.selection === null ? "" : state.selection + " ↗";
+}
+
+function syncRevision() {
+  const comparable = scenes.length === 2;
+  $("variant-switch").hidden = !comparable;
+  $("variant-context").hidden = !comparable;
+  if (comparable) {
+    for (const [index, suffix] of ["a", "b"].entries()) {
+      const revision = scenes[index].revision;
+      setPressed("view-" + suffix, revision === state.revision);
+      $("view-" + suffix).title = tr("revision", revision);
+      $("view-" + suffix).setAttribute("aria-label", suffix.toUpperCase() + " · " + tr("revision", revision));
+    }
+  }
+  $("revision").textContent = tr("revision", state.revision);
+  $("revision").title = state.revision;
+}
+
+function syncFilter() {
+  $("query").value = state.filter.query;
+  $("use").value = state.filter.use;
+  $("owner-filter").hidden = state.filter.owner === null;
+  $("owner-filter").textContent = state.filter.owner === null ? "" : state.filter.owner + " ×";
+}
+
+function renderResults() {
+  const list = $("results");
+  const container = $("result-items");
+  const rowHeight = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--result-row"));
+  const start = Math.max(0, Math.floor(list.scrollTop / rowHeight) - 2);
+  const end = Math.min(matches.length, start + 10);
+  const items = document.createDocumentFragment();
+  $("result-space").style.height = matches.length * rowHeight + "px";
+  container.style.transform = "translateY(" + (start * rowHeight) + "px)";
+  $("result-count").textContent = tr("matches", formatted(matches.length));
+  list.removeAttribute("aria-activedescendant");
+  if (matches.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "result-empty";
+    empty.textContent = tr("noMatches");
+    items.append(empty);
+  }
+  for (let index = start; index < end; index++) {
+    const entry = matches[index];
+    const touch = currentTouch(entry);
+    const row = document.createElement("div");
+    row.id = "result-" + index;
+    row.className = "result-item";
+    row.dataset.index = index;
+    row.dataset.cursor = index === cursor;
+    row.setAttribute("role", "option");
+    row.setAttribute("aria-selected", state.selection === entry.id);
+    row.setAttribute("aria-posinset", index + 1);
+    row.setAttribute("aria-setsize", matches.length);
+    row.title = entry.id;
+    const swatch = document.createElement("span");
+    swatch.className = "swatch";
+    swatch.setAttribute("aria-hidden", "true");
+    if (entry.base) swatch.style.backgroundColor = touch.tint ?? entry.base.colour;
+    const name = document.createElement("span");
+    name.className = "result-name mono";
+    name.textContent = entry.id;
+    const kind = document.createElement("span");
+    kind.className = "result-kind";
+    kind.textContent = placementForOwner(entry.owner).geometryStale ? tr("rebuild") : touch.hidden || !entry.base ? tr("hidden") : tr(entry.shape);
+    row.append(swatch, name, kind);
+    items.append(row);
+    if (index === cursor) list.setAttribute("aria-activedescendant", row.id);
+  }
+  container.replaceChildren(items);
+}
+
+function renderInspector(resetFields = true) {
+  const entry = currentEntry();
+  $("part-empty").hidden = Boolean(entry);
+  $("part-panel").hidden = !entry;
+  $("part-empty-text").textContent = state.selection ? tr("missingPart", state.selection) : tr("selectHint");
+  const editCount = currentDrafts().size;
+  $("edit-count").textContent = tr("editCount", formatted(editCount));
+  $("save-edits").disabled = editCount === 0 || invalidEdit;
+  if (!entry) return;
+  const touch = currentTouch(entry);
+  const stale = placementForOwner(entry.owner).geometryStale;
+  const currentItem = stale ? null : retouchedItem(entry, touch, shiftForOwner(entry.owner));
+  const node = current().nodes.get(entry.owner);
+  $("part-id").textContent = entry.id;
+  $("generator-link").textContent = node?.id ?? "—";
+  $("generator-link").disabled = !node;
+  $("generator-form").textContent = node ? tr(node.form.type) : "";
+  $("part-kind").textContent = entry.base ? tr(entry.shape) + " · " + tr(entry.use) : tr("hidden");
+  $("part-position").textContent = currentItem ? currentItem.at.map(value => measurementFormat.format(value)).join(", ") + " m" : "—";
+  $("tags-title").hidden = entry.tags.length === 0;
+  $("part-tags").hidden = entry.tags.length === 0;
+  $("part-tags").textContent = entry.tags.join(" · ");
+  const status = invalidEdit ? "invalidOffset" : stale ? "linkedRebuild" : !entry.base ? "hiddenSource" : touch.hidden ? "hiddenDraft" :
+    entry.linkedAnchor ? "bridgeAnchor" : entry.attached ? "anchorsParts" : !visibleById.has(entry.id) ? "filteredPart" : null;
+  $("part-state").hidden = !status;
+  $("part-state").textContent = status ? tr(status) : "";
+  $("tint-status").hidden = !entry.touch.tint || touch.tint !== null;
+  $("reset-edit").disabled = !invalidEdit && !currentDrafts().has(entry.id);
+  if (!resetFields) return;
+  offsetInputs().forEach((input, axis) => { input.value = touch.offset[axis]; input.disabled = stale; });
+  $("tint-enabled").checked = touch.tint !== null;
+  $("tint-enabled").disabled = stale;
+  $("tint-color").value = touch.tint ?? entry.base?.colour?.toLowerCase() ?? "#759f8f";
+  $("tint-color").disabled = stale || touch.tint === null;
+  $("part-hidden").checked = touch.hidden;
+  $("part-hidden").disabled = stale || entry.attached;
+}
+
+function syncTab() {
+  const parts = state.tab === "parts";
+  $("parts-panel").hidden = !parts;
+  $("notes-panel").hidden = parts;
+  for (const tab of ["parts", "notes"]) {
+    $(tab + "-tab").setAttribute("aria-selected", state.tab === tab);
+    $(tab + "-tab").tabIndex = state.tab === tab ? 0 : -1;
+  }
+  $("notes-tab").textContent = state.notes.length ? tr("notesCount", formatted(state.notes.length)) : tr("notes");
+}
+
+function selectionDescription(view) {
+  return view.revision + " · " + (view.selection ?? tr("noSelection"));
+}
+
+function renderNotes() {
+  const notes = document.createDocumentFragment();
+  $("note-context").textContent = selectionDescription(captureView());
+  for (const [index, note] of state.notes.entries()) {
+    const card = document.createElement("article");
+    card.className = "note";
+    const text = document.createElement("p");
+    text.textContent = note.text;
+    const at = document.createElement("div");
+    at.className = "note-meta mono";
+    at.textContent = selectionDescription(note.view);
+    const actions = document.createElement("div");
+    actions.className = "note-actions";
+    for (const action of ["revisit", "removeNote"]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset[action] = index;
+      button.textContent = tr(action);
+      actions.append(button);
+    }
+    card.append(text, at, actions);
+    notes.append(card);
+  }
+  $("note-list").replaceChildren(notes);
+}
+
+function syncUI() {
+  syncRevision();
+  syncFilter();
+  syncTab();
+  syncSceneControls();
+  renderInspector(!invalidEdit);
+  renderResults();
+  renderNotes();
+}
+
+function captureView() {
+  const { camera, filter, revision, selection } = state;
+  const generator = currentEntry()?.owner ?? null;
+  return { revision, camera: { ...camera, target: [...camera.target] }, filter: { ...filter }, selection, generator };
+}
+
+function editRequest(revision) {
+  return {
+    revision,
+    edits: [...state.drafts.get(revision)].map(([target, touch]) => ({ op: "retouch", target, ...touch }))
+  };
+}
+
+function reviewData() {
+  return {
+    kind: "ametsuchi-review",
+    version: 1,
+    revisions,
+    view: captureView(),
+    notes: state.notes,
+    pendingNote: $("pending-note").value,
+    tab: state.tab,
+    drafts: revisions.map(editRequest)
+  };
+}
+
+function persist() {
+  clearTimeout(persistTimer);
+  storageSet(worldStore, JSON.stringify(reviewData()));
+}
+
+function persistSoon() {
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(persist, 300);
+}
+
+function download(suffix, message, data) {
+  const revision = state.revision.replace(/[^a-zA-Z0-9_.-]/g, "-");
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "ametsuchi-" + revision + "-" + suffix + ".json";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  say(message);
+}
+
+const invalid = () => { throw new Error("invalidReview"); };
+
+function readView(view) {
+  if (!view || !scenesByRevision.has(view.revision)) invalid();
+  const { revision, camera, filter, selection } = view;
+  if (!camera || !["orbit", "plan"].includes(camera.projection) ||
+      !isVector(camera.target) || !Number.isFinite(camera.angle) ||
+      !Number.isFinite(camera.elevation) || camera.elevation < 0.12 || camera.elevation > 1.48 ||
+      !Number.isFinite(camera.span) || camera.span < 0.0000001 || camera.span > 8e9) invalid();
+  if (!filter || typeof filter.query !== "string" || !(filter.owner === null || typeof filter.owner === "string") ||
+      !["all", ...partUses].includes(filter.use) || typeof filter.collision !== "boolean") invalid();
+  if (selection !== null && !scenes.some(scene => scene.entries.has(selection))) invalid();
+  const generator = scenesByRevision.get(revision).entries.get(selection)?.owner ?? null;
+  return { revision, camera, filter, selection, generator };
+}
+
+function validEdit(entry, touch, inherited = zeroOffset) {
+  if (entry.attached && touch.hidden) return false;
+  if (!isVector(touch.offset) || touch.offset.some(value => Math.abs(value) > 1e9)) return false;
+  return !entry.base || touch.hidden || retouchedItem(entry, touch, inherited).at.every(value => Math.abs(value) <= 1e9);
+}
+
+function readDrafts(drafts) {
+  if (!Array.isArray(drafts)) invalid();
+  const result = new Map(revisions.map(revision => [revision, new Map()]));
+  const seen = new Set();
+  for (const draft of drafts) {
+    if (!draft || !result.has(draft.revision) || seen.has(draft.revision) || !Array.isArray(draft.edits)) invalid();
+    seen.add(draft.revision);
+    const entries = scenesByRevision.get(draft.revision).entries;
+    const resultEdits = result.get(draft.revision);
+    for (const edit of draft.edits) {
+      if (!edit || edit.op !== "retouch" || !entries.has(edit.target) || resultEdits.has(edit.target) ||
+          !(edit.tint === null || (typeof edit.tint === "string" && colourPattern.test(edit.tint))) ||
+          typeof edit.hidden !== "boolean" || !validEdit(entries.get(edit.target), edit)) invalid();
+      resultEdits.set(edit.target, parseTouch(edit));
+    }
+  }
+  return result;
+}
+
+function readReview(data) {
+  if (!data || data.kind !== "ametsuchi-review" || data.version !== 1 || !Array.isArray(data.revisions)) invalid();
+  const sameWorlds = data.revisions.length === revisions.length &&
+    [...data.revisions].sort().every((revision, index) => revision === revisions[index]);
+  if (!sameWorlds) throw new Error("mismatchedReview");
+  if (!Array.isArray(data.notes) || typeof data.pendingNote !== "string" || !["parts", "notes"].includes(data.tab)) invalid();
+  const notes = data.notes.map(note => {
+    if (!note || typeof note.text !== "string") invalid();
+    return { text: note.text, view: readView(note.view) };
+  });
+  return { view: readView(data.view), drafts: readDrafts(data.drafts), notes, pendingNote: data.pendingNote, tab: data.tab };
+}
+
+function goToView(view) {
+  const { revision, selection, camera, filter } = view;
+  Object.assign(state, { revision, selection, camera: { ...camera }, filter: { ...filter } });
+  invalidEdit = false;
+  rebuildContent(true);
+  syncUI();
+  ensureSelectedRow();
+  persistSoon();
+}
+
+function loadReview(review) {
+  const { drafts, notes, tab, pendingNote } = review;
+  Object.assign(state, { drafts, notes, tab });
+  $("pending-note").value = pendingNote;
+  goToView(review.view);
+}
+
+function ensureSelectedRow() {
+  if (cursor < 0 || !matches[cursor]) return;
+  const list = $("results");
+  const rowHeight = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--result-row"));
+  const y = cursor * rowHeight;
+  if (y < list.scrollTop) list.scrollTop = y;
+  else if (y + rowHeight > list.scrollTop + list.clientHeight) list.scrollTop = y + rowHeight - list.clientHeight;
+  renderResults();
+}
+
+function selectPart(id) {
+  if (id === state.selection) return;
+  state.selection = id;
+  cursor = matches.findIndex(entry => entry.id === id);
+  invalidEdit = false;
+  syncSceneControls();
+  renderInspector();
+  renderResults();
+  ensureSelectedRow();
+  $("note-context").textContent = selectionDescription(captureView());
+  requestDraw();
+  persistSoon();
+}
+
+function changeRevision(index) {
+  if (scenes.length <= index || state.revision === scenes[index].revision) return;
+  state.revision = scenes[index].revision;
+  invalidEdit = false;
+  rebuildContent(true);
+  syncUI();
+  ensureSelectedRow();
+  persistSoon();
+}
+
+function changeFilter() {
+  rebuildContent(true);
+  syncFilter();
+  renderInspector(!invalidEdit);
+  ensureSelectedRow();
+  persistSoon();
+}
+
+function changeTab(tab, moveFocus) {
+  state.tab = tab;
+  syncTab();
+  if (moveFocus) $(tab + "-tab").focus();
+  if (tab === "parts") ensureSelectedRow();
+  persistSoon();
+}
+
+function sameTouch(a, b) {
+  return a.hidden === b.hidden && a.tint === b.tint && a.offset.every((value, axis) => value === b.offset[axis]);
+}
+
+function editPart() {
+  const entry = currentEntry();
+  if (!entry || placementForOwner(entry.owner).geometryStale) return;
+  $("tint-color").disabled = !$("tint-enabled").checked;
+  const tint = $("tint-enabled").checked ? $("tint-color").value : null;
+  const offset = offsetInputs().map(input => input.valueAsNumber);
+  const touch = { offset, tint, hidden: $("part-hidden").checked };
+  invalidEdit = !validEdit(entry, touch, shiftForOwner(entry.owner));
+  if (invalidEdit) {
+    renderInspector(false);
+    return;
+  }
+  if (sameTouch(entry.touch, touch)) currentDrafts().delete(entry.id);
+  else currentDrafts().set(entry.id, touch);
+  rebuildContent();
+  renderInspector(false);
+  persistSoon();
+}
+
+function changeCamera(next) {
+  state.camera = next;
+  requestDraw();
+  persistSoon();
+}
+
+function frame(box) {
+  const { width, height } = stageDimensions();
+  changeCamera(fitBounds(box, state.camera, width / height));
+}
+
+function panPixels(dx, dy) {
+  const { right, up } = cameraAxes(state.camera);
+  const distance = state.camera.span * 2 / stageDimensions().height;
+  const shift = add(multiply(right, -dx * distance), multiply(up, dy * distance));
+  changeCamera({ ...state.camera, target: add(state.camera.target, shift) });
+}
+
+function orbitPixels(dx, dy) {
+  const revolution = 2 * Math.PI;
+  const angle = (state.camera.angle - dx * 0.009) % revolution;
+  const elevation = clamp(state.camera.elevation + dy * 0.009, 0.12, 1.48);
+  changeCamera({ ...state.camera, angle, elevation });
+}
+
+function zoom(factor, point) {
+  const camera = state.camera;
+  const span = clamp(camera.span * factor, 0.0000001, 8e9);
+  const { width, height } = stageDimensions();
+  const { right, up } = cameraAxes(camera);
+  const x = point ? (2 * point.x - width) / height : 0;
+  const y = point ? 1 - 2 * point.y / height : 0;
+  const shift = multiply(add(multiply(right, x), multiply(up, y)), camera.span - span);
+  changeCamera({ ...camera, span, target: add(camera.target, shift) });
+}
+
+function setProjection(projection) {
+  changeCamera({ ...state.camera, projection });
+  syncSceneControls();
+}
+
+function openPartLink() {
+  const id = new URLSearchParams(window.location.hash.slice(1)).get("part");
+  if (!id) return;
+  const scene = current().entries.has(id) ? current() : scenes.find(candidate => candidate.entries.has(id));
+  if (!scene) {
+    say("linkMissing");
+    return;
+  }
+  changeRevision(scenes.indexOf(scene));
+  state.filter = { ...state.filter, query: "", owner: null, use: "all" };
+  changeFilter();
+  changeTab("parts", false);
+  selectPart(id);
+  const item = visibleById.get(id);
+  if (item) frame(item.bounds);
+}
+
+function pointOnSurface(event) {
+  const box = surface.getBoundingClientRect();
+  return { x: event.clientX - box.left, y: event.clientY - box.top };
+}
+
+function pointerStart(event) {
+  if (event.button > 2) return;
+  event.preventDefault();
+  surface.focus({ preventScroll: true });
+  surface.setPointerCapture(event.pointerId);
+  const point = pointOnSurface(event);
+  if (pointers.size === 0) gestureMoved = false;
+  pointers.set(event.pointerId, { ...point, start: point, button: event.button });
+  if (pointers.size > 1) gestureMoved = true;
+}
+
+function pointerMove(event) {
+  const previous = pointers.get(event.pointerId);
+  if (!previous) return;
+  const point = pointOnSurface(event);
+  const alongside = [...pointers].find(([key]) => key !== event.pointerId)?.[1];
+  if (alongside) {
+    const before = Math.hypot(previous.x - alongside.x, previous.y - alongside.y);
+    const after = Math.hypot(point.x - alongside.x, point.y - alongside.y);
+    panPixels((point.x - previous.x) / 2, (point.y - previous.y) / 2);
+    if (before > 1 && after > 1) zoom(before / after, { x: (point.x + alongside.x) / 2, y: (point.y + alongside.y) / 2 });
+  } else {
+    const anchor = gestureMoved ? previous : previous.start;
+    const dx = point.x - anchor.x;
+    const dy = point.y - anchor.y;
+    if (gestureMoved || Math.hypot(dx, dy) > 4) {
+      gestureMoved = true;
+      if (state.camera.projection === "plan" || event.shiftKey || previous.button > 0) panPixels(dx, dy);
+      else orbitPixels(dx, dy);
+    }
+  }
+  pointers.set(event.pointerId, { ...previous, ...point });
+}
+
+function pointerEnd(event) {
+  const previous = pointers.get(event.pointerId);
+  if (!previous) return;
+  if (event.type === "pointerup" && !gestureMoved && previous.button === 0) {
+    selectPart(pickAt(pointOnSurface(event), localView(), visible));
+  }
+  pointers.delete(event.pointerId);
+}
+
+function canvasKeys(event) {
+  const vector = { ArrowLeft: [26, 0], ArrowRight: [-26, 0], ArrowUp: [0, 26], ArrowDown: [0, -26] }[event.key];
+  if (vector) {
+    if (event.shiftKey || state.camera.projection === "plan") panPixels(...vector);
+    else orbitPixels(...vector);
+  } else if (event.key === "+" || event.key === "=") zoom(0.8);
+  else if (event.key === "-") zoom(1.25);
+  else if (event.key.toLowerCase() === "f") {
+    const target = event.shiftKey ? visibleById.get(state.selection)?.bounds : visibleBounds ?? worldBounds;
+    if (target) frame(target);
+  } else if (event.key === "Escape") selectPart(null);
+  else return;
+  event.preventDefault();
+}
+
+function listKeys(event) {
+  if (!matches.length) return;
+  const movements = { ArrowUp: -1, ArrowDown: 1, PageUp: -4, PageDown: 4 };
+  if (event.key === "Enter" || event.key === " ") {
+    selectPart(matches[Math.max(0, cursor)].id);
+  } else if (event.key === "Home") cursor = 0;
+  else if (event.key === "End") cursor = matches.length - 1;
+  else if (event.key in movements) cursor = clamp(cursor + movements[event.key], 0, matches.length - 1);
+  else return;
+  event.preventDefault();
+  ensureSelectedRow();
+}
+
+function attachCanvas() {
+  surface.addEventListener("pointerdown", pointerStart);
+  surface.addEventListener("pointermove", pointerMove);
+  surface.addEventListener("pointerup", pointerEnd);
+  surface.addEventListener("pointercancel", pointerEnd);
+  surface.addEventListener("lostpointercapture", pointerEnd);
+  surface.addEventListener("contextmenu", event => event.preventDefault());
+  surface.addEventListener("keydown", canvasKeys);
+  surface.addEventListener("wheel", event => {
+    event.preventDefault();
+    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stageDimensions().height : 1;
+    zoom(Math.exp(clamp(event.deltaY * units, -500, 500) * 0.0017), pointOnSurface(event));
+  }, { passive: false });
+}
+
+function useCanvasFallback() {
+  const next = surface.cloneNode(false);
+  surface.replaceWith(next);
+  surface = next;
+  pointers.clear();
+  const context = surface.getContext("2d", { alpha: false });
+  if (!context) throw new Error("noRenderer");
+  renderer = makeCanvasRenderer(surface, context);
+}
+
+function fail(error) {
+  console.error(error);
+  $("fatal").hidden = false;
+  $("fatal").querySelector("p").textContent = tr(error.message === "noRenderer" ? "noRenderer" : "cannotStart");
+  $("review").hidden = true;
+  $("save-review").disabled = true;
+  $("open-review").disabled = true;
+}
+
+function buildRenderer() {
+  surface = $("surface");
+  let gl = null;
+  try {
+    gl = surface.getContext("webgl2", { alpha: false, antialias: true });
+    if (gl) renderer = makeGLRenderer(surface, gl);
+  } catch (error) {
+    console.info("Ametsuchi uses Canvas 2D because WebGL2 failed to start.", error);
+  }
+  if (!renderer) useCanvasFallback();
+  if (renderer.kind === "WebGL2") {
+    surface.addEventListener("webglcontextlost", () => {
+      try {
+        useCanvasFallback();
+        surface.dataset.renderer = renderer.kind;
+        renderer.setItems(visible, renderOrigin);
+        attachCanvas();
+        syncSceneControls();
+        requestDraw();
+      } catch (error) { fail(error); }
+    });
+  }
+  surface.dataset.renderer = renderer.kind;
+  attachCanvas();
+  new ResizeObserver(requestDraw).observe($("stage"));
+}
+
+function attachTools() {
+  $("language-en").addEventListener("click", () => setLanguage("en"));
+  $("language-ja").addEventListener("click", () => setLanguage("ja"));
+  $("view-a").addEventListener("click", () => changeRevision(0));
+  $("view-b").addEventListener("click", () => changeRevision(1));
+  $("orbit").addEventListener("click", () => setProjection("orbit"));
+  $("plan").addEventListener("click", () => setProjection("plan"));
+  $("frame").addEventListener("click", () => frame(visibleBounds ?? worldBounds));
+  $("frame-part").addEventListener("click", () => {
+    const item = visibleById.get(state.selection);
+    if (item) frame(item.bounds);
+  });
+  $("collision-toggle").addEventListener("click", () => {
+    state.filter.collision = !state.filter.collision;
+    syncSceneControls();
+    requestDraw();
+    persistSoon();
+  });
+  $("stage-selection").addEventListener("click", () => {
+    changeTab("parts", false);
+    $("inspection").scrollIntoView({ block: "nearest" });
+    ($("part-panel").hidden ? $("query") : $("generator-link")).focus({ preventScroll: true });
+  });
+  $("query").addEventListener("input", event => {
+    state.filter.query = event.target.value;
+    changeFilter();
+  });
+  $("use").addEventListener("change", event => {
+    state.filter.use = event.target.value;
+    changeFilter();
+  });
+  $("owner-filter").addEventListener("click", () => {
+    state.filter.owner = null;
+    changeFilter();
+    $("query").focus();
+  });
+  $("generator-link").addEventListener("click", () => {
+    const owner = currentEntry()?.owner;
+    if (!owner) return;
+    state.filter = { ...state.filter, owner, use: "all", query: "" };
+    changeFilter();
+  });
+  $("results").addEventListener("scroll", renderResults, { passive: true });
+  $("results").addEventListener("keydown", listKeys);
+  $("result-items").addEventListener("click", event => {
+    const button = event.target.closest("[data-index]");
+    if (!button) return;
+    selectPart(matches[Number(button.dataset.index)].id);
+    $("results").focus({ preventScroll: true });
+  });
+  for (const control of [...offsetInputs(), $("tint-enabled"), $("tint-color"), $("part-hidden")]) {
+    control.addEventListener("input", editPart);
+  }
+  $("reset-edit").addEventListener("click", () => {
+    currentDrafts().delete(state.selection);
+    invalidEdit = false;
+    rebuildContent();
+    renderInspector();
+    persistSoon();
+  });
+  $("save-edits").addEventListener("click", () => download("edits", "editsSaved", editRequest(state.revision)));
+  for (const tab of ["parts", "notes"]) {
+    $(tab + "-tab").addEventListener("click", () => changeTab(tab, false));
+    $(tab + "-tab").addEventListener("keydown", event => {
+      if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+        event.preventDefault();
+        const next = event.key === "Home" ? "parts" : event.key === "End" ? "notes" : tab === "parts" ? "notes" : "parts";
+        changeTab(next, true);
+      }
+    });
+  }
+  $("pending-note").addEventListener("input", persistSoon);
+  $("note-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const note = $("pending-note");
+    if (!note.value.trim()) return;
+    state.notes.push({ text: note.value, view: captureView() });
+    note.value = "";
+    syncTab();
+    renderNotes();
+    persistSoon();
+  });
+  $("note-list").addEventListener("click", event => {
+    const { revisit, removeNote } = event.target.dataset;
+    if (revisit !== undefined) {
+      goToView(state.notes[revisit].view);
+      $("surface").focus({ preventScroll: true });
+    } else if (removeNote !== undefined) {
+      state.notes.splice(Number(removeNote), 1);
+      syncTab();
+      renderNotes();
+      persistSoon();
+    }
+  });
+  $("save-review").addEventListener("click", () => download("review", "reviewSaved", reviewData()));
+  $("open-review").addEventListener("click", () => $("review-file").click());
+  $("review-file").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      loadReview(readReview(JSON.parse(await file.text())));
+      say("reviewOpened");
+    } catch (error) { say(error.message === "mismatchedReview" ? "mismatchedReview" : "invalidReview"); }
+  });
+  window.addEventListener("pagehide", persist);
+  window.addEventListener("hashchange", openPartLink);
+}
+
+function initialize() {
+  translateStatic();
+  buildRenderer();
+  const packets = packet.alternative && packet.alternative.revision !== packet.revision ? [packet, packet.alternative] : [packet];
+  scenes = packets.map(createScene);
+  scenesByRevision = new Map(scenes.map(scene => [scene.revision, scene]));
+  revisions = unique(scenes.map(scene => scene.revision)).sort();
+  worldBounds = envelope(scenes.map(scene => scene.bounds).filter(Boolean)) ?? { min: [-3, 0, -3], max: [3, 1, 3] };
+  worldStore = "ametsuchi/review/" + JSON.stringify(revisions);
+  renderOrigin = boxCenter(worldBounds);
+  const { width, height } = stageDimensions();
+  const camera = { projection: "orbit", target: [0, 0, 0], angle: 0.66, elevation: 0.63, span: 1 };
+  state = {
+    revision: scenes[0].revision, camera: fitBounds(worldBounds, camera, width / height), selection: null,
+    tab: "parts", filter: { query: "", use: "all", owner: null, collision: false }, notes: [],
+    drafts: new Map(revisions.map(revision => [revision, new Map()]))
+  };
+  const stored = storageGet(worldStore);
+  if (stored) {
+    try { loadReview(readReview(JSON.parse(stored))); }
+    catch { rebuildContent(); }
+  } else rebuildContent();
+  syncUI();
+  attachTools();
+  openPartLink();
+}
+
+try { initialize(); }
+catch (error) { fail(error); }
+</script>
+</body>
+</html>

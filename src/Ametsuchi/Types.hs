@@ -17,6 +17,9 @@ data Shape
   deriving (Eq, Read, Show)
 
 data Use = Solid | Scenic | Trigger deriving (Eq, Ord, Read, Show)
+-- | A point expressed relative to a named node or generated part.
+data Anchor = Anchor !Key !V3 deriving (Eq, Read, Show)
+
 data Form
   = Group
   | Primitive !Shape
@@ -25,6 +28,7 @@ data Form
   | Bridge !V3 !V3 !Double   -- ^ Endpoints in local space, width.
   | Terrain !V3 !Int         -- ^ Footprint with relief, subdivisions per axis.
   | Street !Int !Double      -- ^ House count, frontage pitch.
+  | LinkedBridge !Anchor !Anchor !Double  -- ^ Keep the deck attached to both banks.
   deriving (Eq, Read, Show)
 
 -- | Six hexadecimal sRGB digits prefixed by '#'.

@@ -1,0 +1,6 @@
+{
+  "edits": [
+    {"op":"move","id":"linen-screen","at":[1.8,0,0.40]},
+    {"op":"retouch","target":"west-cordon-rail","hidden":true}
+  ]
+}

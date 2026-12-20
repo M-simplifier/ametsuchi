@@ -1,0 +1,65 @@
+{
+  "probe": {
+    "target": {"part": "signal-lamp"},
+    "path": [
+      {"time": 3, "at": [-6, 6, 0]},
+      {"time": 4, "at": [0, 6, 0]},
+      {"time": 5, "at": [6, 6, 0]}
+    ],
+    "step": 0.25,
+    "sampleBudget": 20
+  },
+  "budget": 6,
+  "includeWorlds": true,
+  "constraints": [
+    {"kind": "preserve-windows"},
+    {"kind": "visible-at", "time": 4},
+    {"kind": "blocked-at", "time": 3, "part": "west-upper"}
+  ],
+  "routes": [
+    {
+      "id": "higher-eye",
+      "path": [
+        {"time": 3, "at": [-6, 16, 0]},
+        {"time": 4, "at": [0, 16, 0]},
+        {"time": 5, "at": [6, 16, 0]}
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "id": "shift-row",
+      "edits": [
+        {"op": "move", "id": "row", "at": [4, 0, 40]}
+      ]
+    },
+    {
+      "id": "shift-row-and-fit",
+      "edits": [
+        {"op": "move", "id": "row", "at": [8, 0, 40]},
+        {
+          "op": "put",
+          "node": {
+            "id": "west-upper", "parent": "row", "at": [-7.5, 4, 0],
+            "form": {"type": "block", "size": [13, 4, 0.2]},
+            "colour": "#e6bd98", "use": "solid", "tags": ["facade", "upper"]
+          }
+        },
+        {
+          "op": "put",
+          "node": {
+            "id": "east-upper", "parent": "row", "at": [7.5, 4, 0],
+            "form": {"type": "block", "size": [13, 4, 0.2]},
+            "colour": "#e6bd98", "use": "solid", "tags": ["facade", "upper"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "remove-lamp",
+      "edits": [
+        {"op": "remove", "id": "signal-lamp"}
+      ]
+    }
+  ]
+}

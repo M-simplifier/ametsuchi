@@ -1,0 +1,25 @@
+{
+  "ghc": {
+    "version": "9.14.1",
+    "target": "x86_64-unknown-mingw32",
+    "commit": "902339d332fb4ce2b3c87dcac1ee6495d41ad886",
+    "source": "https://downloads.haskell.org/ghc/9.14.1/ghc-9.14.1-src.tar.xz",
+    "sourceSha256": "2a83779c9af86554a3289f2787a38d6aa83d00d136aa9f920361dd693c101e77"
+  },
+  "cabalVersion": "3.18.2.0",
+  "gmp": {
+    "package": "mingw-w64-x86_64-gmp",
+    "version": "6.3.0-2",
+    "license": "LGPL-3.0-or-later",
+    "binary": {
+      "file": "mingw-w64-x86_64-gmp-6.3.0-2-any.pkg.tar.zst",
+      "url": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-gmp-6.3.0-2-any.pkg.tar.zst",
+      "sha256": "8924433974c4add46cb46ea4f6ef283b5c5139d3f552375115b5580f855015cc"
+    },
+    "source": {
+      "file": "mingw-w64-gmp-6.3.0-2.src.tar.zst",
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gmp-6.3.0-2.src.tar.zst",
+      "sha256": "f288f944fd9609db220bcf6a8dd0703a5674eeb906ef35eb8485bb8192135994"
+    }
+  }
+}

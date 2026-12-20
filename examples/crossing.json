@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "seed": 18,
+  "nodes": [
+    {
+      "id": "river",
+      "at": [
+        0,
+        -0.25,
+        15
+      ],
+      "form": {
+        "type": "block",
+        "size": [
+          15,
+          0.25,
+          58
+        ]
+      },
+      "colour": "#2e8892",
+      "use": "scenic",
+      "tags": [
+        "water"
+      ]
+    },
+    {
+      "id": "west-bank",
+      "at": [
+        -13,
+        -1,
+        15
+      ],
+      "form": {
+        "type": "block",
+        "size": [
+          11,
+          2,
+          58
+        ]
+      },
+      "colour": "#7c9857",
+      "use": "solid"
+    },
+    {
+      "id": "east-bank",
+      "at": [
+        13,
+        -1,
+        15
+      ],
+      "form": {
+        "type": "block",
+        "size": [
+          11,
+          3,
+          58
+        ]
+      },
+      "colour": "#73934a",
+      "use": "solid"
+    },
+    {
+      "id": "crossing",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "form": {
+        "type": "group"
+      },
+      "colour": "#FFFFFF",
+      "use": "scenic"
+    },
+    {
+      "id": "west",
+      "at": [
+        -7.6,
+        1,
+        0
+      ],
+      "form": {
+        "type": "block",
+        "size": [
+          3,
+          0.4,
+          4
+        ]
+      },
+      "colour": "#c48158",
+      "use": "solid",
+      "parent": "crossing"
+    },
+    {
+      "id": "east",
+      "at": [
+        7.6,
+        2,
+        0
+      ],
+      "form": {
+        "type": "block",
+        "size": [
+          3,
+          0.4,
+          4
+        ]
+      },
+      "colour": "#c48158",
+      "use": "solid",
+      "parent": "crossing"
+    },
+    {
+      "id": "span",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "form": {
+        "type": "linked-bridge",
+        "from": {
+          "anchor": "west",
+          "offset": [
+            1.5,
+            0.4,
+            0
+          ]
+        },
+        "to": {
+          "anchor": "east",
+          "offset": [
+            -1.5,
+            0.4,
+            0
+          ]
+        },
+        "width": 2.4
+      },
+      "colour": "#976347",
+      "use": "solid"
+    },
+    {
+      "id": "boat",
+      "at": [
+        0.5,
+        0,
+        -4
+      ],
+      "form": {
+        "type": "block",
+        "size": [
+          2,
+          0.68,
+          4
+        ]
+      },
+      "colour": "#A54930",
+      "use": "solid"
+    },
+    {
+      "id": "ticket",
+      "at": [
+        -12,
+        1,
+        -2
+      ],
+      "form": {
+        "type": "house",
+        "size": [
+          4,
+          3,
+          4
+        ],
+        "storeys": 1
+      },
+      "colour": "#edd8b3",
+      "use": "solid"
+    },
+    {
+      "id": "orchard",
+      "at": [
+        14,
+        2,
+        16
+      ],
+      "form": {
+        "type": "grove",
+        "width": 6,
+        "depth": 48,
+        "count": 18
+      },
+      "colour": "#58823a",
+      "use": "solid"
+    },
+    {
+      "id": "signal",
+      "at": [
+        0,
+        1.4,
+        1
+      ],
+      "form": {
+        "type": "ball",
+        "radius": 0.28
+      },
+      "colour": "#ffcb55",
+      "use": "scenic",
+      "parent": "west",
+      "tags": [
+        "emissive"
+      ]
+    },
+    {
+      "id": "pier",
+      "at": [
+        0,
+        0.4,
+        1
+      ],
+      "form": {
+        "type": "cylinder",
+        "radius": 0.09,
+        "height": 1
+      },
+      "colour": "#3F3956",
+      "use": "solid",
+      "parent": "west"
+    }
+  ],
+  "touches": [
+    {
+      "target": "span/plank/2",
+      "tint": "#FFE3A3"
+    }
+  ]
+}

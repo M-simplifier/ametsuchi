@@ -11,6 +11,26 @@ maintainer: M-simplifier
 build-type: Simple
 homepage: https://m-simplifier.github.io/ametsuchi/
 bug-reports: https://github.com/M-simplifier/ametsuchi/issues
+data-files: studio/review.html
+extra-source-files:
+    README.md
+    README.ja.md
+    CONTRIBUTING.md
+    docs/*.md
+    examples/*.hs
+    examples/*.json
+    tools/*.ps1
+    tools/windows/*.ps1
+    licenses/README.md
+    licenses/windows/*.txt
+    licenses/windows/*.json
+    integrations/hgio/README.md
+    integrations/hgio/LICENSE
+    integrations/hgio/ametsuchi-hgio.cabal
+    integrations/hgio/cabal.project
+    integrations/hgio/examples/*.json
+    integrations/hgio/src/Main.hs
+    integrations/hgio/src/Ametsuchi/HGIO/*.hs
 
 source-repository head
   type: git
@@ -32,7 +52,72 @@ library
   exposed-modules:
     Ametsuchi.Types
     Ametsuchi.Atlas
+    Ametsuchi.Audit
     Ametsuchi.Ground
     Ametsuchi.Surface
     Ametsuchi.Geometry
     Ametsuchi.Spatial
+    Ametsuchi.Codec
+    Ametsuchi.Compile
+    Ametsuchi.Design
+    Ametsuchi.Tools
+    Ametsuchi.Export
+    Ametsuchi.Field
+    Ametsuchi.Generator
+    Ametsuchi.Json
+    Ametsuchi.Landform
+    Ametsuchi.Observe
+    Ametsuchi.Observe.Street
+    Ametsuchi.Route
+  other-modules:
+    Ametsuchi.Export.Plan
+    Ametsuchi.Generator.Architecture
+    Ametsuchi.Generator.Bridge
+    Ametsuchi.Generator.Common
+    Ametsuchi.Generator.Landscape
+    Ametsuchi.Landform.Field
+    Ametsuchi.Landform.Mesh
+    Ametsuchi.Route.Graph
+    Ametsuchi.Route.Path
+    Ametsuchi.Route.Portal
+
+executable ametsuchi
+  import: checked
+  main-is: Main.hs
+  hs-source-dirs: app
+  other-modules: Experience, Mcp, Output, Paths_ametsuchi
+  autogen-modules: Paths_ametsuchi
+  build-depends:
+    ametsuchi,
+    directory >=1.3 && <1.4,
+    filepath >=1.4 && <1.6
+  ghc-options: -threaded -rtsopts
+
+test-suite ametsuchi-tests
+  import: checked
+  type: exitcode-stdio-1.0
+  main-is: Tests.hs
+  hs-source-dirs: test app
+  build-depends:
+    ametsuchi,
+    directory >=1.3 && <1.4,
+    filepath >=1.4 && <1.6
+  other-modules:
+    Experience
+    Mcp
+    TerrainTests
+    AuditTests
+    SpatialTests
+    GeometryTests
+    CompileTests
+    CodecTests
+    DesignTests
+    ExportTests
+    FieldTests
+    GeneratorTests
+    LandformTests
+    McpTests
+    ObserveTests
+    RouteTests
+    ToolsTests
+    ExperienceTests

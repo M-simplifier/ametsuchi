@@ -1,0 +1,20 @@
+{
+  "standingHeight": 1.8,
+  "heightTolerance": 0.03,
+  "samples": [
+    {"id": "east-quay", "part": "paving", "at": [6, 1.22, 2.4],
+     "crossSection": {"yaw": 0, "halfWidth": 0.8}},
+    {"id": "lower-stair", "part": "step1", "at": [-3, 1.405, 0.1],
+     "crossSection": {"yaw": 0, "halfWidth": 0.55}},
+    {"id": "middle-stair", "part": "step9", "at": [-3, 2.885, -3.1],
+     "crossSection": {"yaw": 0, "halfWidth": 0.55}},
+    {"id": "crossing-middle", "part": "crossing/deck", "at": [14.075, 1.93, 2.45],
+     "crossSection": {"yaw": 1.5707963267948966, "halfWidth": 0.6, "steps": 2}},
+    {"id": "pier-middle", "part": "pier/deck", "at": [-3, 0.99, 9],
+     "crossSection": {"yaw": 3.141592653589793, "halfWidth": 0.7}}
+  ],
+  "edits": [
+    {"op": "move", "id": "bollard2", "at": [6, 1.22, 2.4], "yaw": 0},
+    {"op": "repaint", "id": "pennant", "colour": "#f2bf5f"}
+  ]
+}
