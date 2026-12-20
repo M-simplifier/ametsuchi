@@ -2,7 +2,7 @@
 
 -- | The same Vulkan scene and passes serve prints and the orbit viewer.
 module Ametsuchi.HGIO.Renderer
-  ( Style(..), WaterExtent(..), Painter, withPainter, photograph, present
+  ( Style(..), WaterExtent(..), Contact(..), Painter, withPainter, photograph, present
   ) where
 
 import Ametsuchi.HGIO.Scene
@@ -20,6 +20,7 @@ import GameIO.Graphics.Surface qualified as S
 
 data Style = Daylight | Dusk deriving (Eq, Show)
 data WaterExtent = AuthoredWater | SeaHorizon deriving (Eq, Show)
+data Contact = Broad | Tight | Off deriving (Eq, Show)
 
 data Painter = Painter
   { compositor :: !C.Compositor
@@ -36,6 +37,7 @@ data Painter = Painter
   , shadowMatrix :: !Mat4
   , radius :: !Float
   , style :: !Style
+  , shading :: !Contact
   }
 
 data PaintInput = PaintInput
@@ -67,8 +69,8 @@ horizon Dusk = Vec3 0.80 0.42 0.24
 zenith Daylight = Vec3 0.039 0.144 0.34
 zenith Dusk = Vec3 0.049 0.103 0.24
 
-withPainter :: Renderer -> Scene -> Style -> WaterExtent -> (Painter -> IO a) -> IO a
-withPainter renderer scene look coverage use =
+withPainter :: Renderer -> Scene -> Style -> WaterExtent -> Contact -> (Painter -> IO a) -> IO a
+withPainter renderer scene look coverage mode use =
   withMesh (opaqueMesh scene) $ \mesh ->
   withMesh (waterMesh scene) $ \liquid ->
     C.withCompositor renderer $ \composition ->
@@ -78,7 +80,7 @@ withPainter renderer scene look coverage use =
     withMirror (mesh *> (surfaceY <$> waterLevel scene)) $ \reflection ->
     withSea (isJust reflection) $ \ocean ->
     withProgram renderer WorldDepth (waterBindings look (isJust reflection)) $ \liquidMaterial ->
-    R.withRelief renderer $ \contact ->
+    R.withReliefMode renderer (if mode == Tight then R.TightContact else R.BroadContact) $ \contact ->
     bracket (createRenderTarget renderer RGBA8 shadowSize shadowSize)
             (destroyRenderTarget renderer) $ \shadow -> do
       light <- projectionFromSun look extent
@@ -87,7 +89,7 @@ withPainter renderer scene look coverage use =
           cast = Frame black (mapMaybe shadowCaster fromLight) []
       renderOffscreen renderer [RenderPass shadow cast]
       use (Painter composition mesh liquid material liquidMaterial reflection background ocean contact output
-        (renderTargetDepth shadow) light extent look)
+        (renderTargetDepth shadow) light extent look mode)
   where
     extent = sceneRadius scene
     withMesh Nothing action = action Nothing
@@ -153,7 +155,7 @@ picture painter dimensions outputSize view =
       ]
     look = (R.daylight (cameraNear view) (cameraFar view) (cameraFov view))
       { R.contactRadius = max (extent * 0.009) (min 1.25 (extent * 0.038))
-      , R.contactStrength = 0.64
+      , R.contactStrength = if shading painter == Off then 0 else 0.64
       , R.hazeStart = V.norm (cameraEye view) - extent * 0.58
       , R.hazeDensity = 0.12 / extent
       , R.hazeColor = case style painter of

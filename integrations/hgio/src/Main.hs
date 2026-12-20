@@ -29,19 +29,22 @@ data Options = Options
   { sizeOption :: !(Maybe (Int,Int))
   , lookOption :: !Painter.Style
   , waterOption :: !Painter.WaterExtent
+  , contactOption :: !Painter.Contact
   , fovOption :: !Float
   , eyeOption :: !(Maybe V3)
   , targetOption :: !(Maybe V3)
   }
 
 defaultOptions :: Options
-defaultOptions = Options Nothing Painter.Daylight Painter.AuthoredWater (44 * pi / 180) Nothing Nothing
+defaultOptions = Options Nothing Painter.Daylight Painter.AuthoredWater Painter.Broad (44 * pi / 180) Nothing Nothing
 
 usage :: String
 usage = unlines
   [ "ametsuchi-hgio still WORLD.json OUT.png [--size WIDTHxHEIGHT] [--look daylight|dusk]"
   , "                     [--sea] [--fov DEGREES] [--eye X Y Z --target X Y Z]"
+  , "                     [--contact broad|tight|off]"
   , "ametsuchi-hgio view WORLD.json [--size WIDTHxHEIGHT] [--look daylight|dusk] [--fov DEGREES] [--sea]"
+  , "                    [--contact broad|tight|off]"
   , ""
   , "In the viewer, drag or use the arrow keys to orbit. Scroll or use + / - to zoom."
   , "Home resets the view. Esc closes the window."
@@ -66,7 +69,7 @@ main = getArgs >>= \arguments -> case arguments of
     view <- require "Camera" (camera scene dimensions angle eye target)
     pixels <- Graphics.withOffscreenRenderer $ \renderer -> do
       putStrLn ("Vulkan adapter " ++ Graphics.rendererAdapterName renderer)
-      Painter.withPainter renderer scene (lookOption options) (waterOption options) $ \picture ->
+      Painter.withPainter renderer scene (lookOption options) (waterOption options) (contactOption options) $ \picture ->
         Painter.photograph picture dimensions view
     writeStill output pixels
     putStrLn ("Saved " ++ output)
@@ -114,6 +117,11 @@ readOptions options arguments = case arguments of
     "daylight" -> readOptions options {lookOption = Painter.Daylight} rest
     "dusk" -> readOptions options {lookOption = Painter.Dusk} rest
     _ -> Left "Use --look daylight or --look dusk."
+  "--contact" : choice : rest -> case choice of
+    "broad" -> readOptions options {contactOption = Painter.Broad} rest
+    "tight" -> readOptions options {contactOption = Painter.Tight} rest
+    "off" -> readOptions options {contactOption = Painter.Off} rest
+    _ -> Left "Use --contact broad, --contact tight or --contact off."
   "--sea" : rest -> readOptions options {waterOption = Painter.SeaHorizon} rest
   "--fov" : angle : rest -> case readMaybe angle of
     Just degrees | degrees >= 16 && degrees <= 100 ->
@@ -136,7 +144,7 @@ data ViewState = ViewState !Orbit !(Maybe (Int,Int)) !Bool
 viewer :: Scene -> Options -> IO ()
 viewer scene options = Window.withDeferredWindow settings $ \window ->
   Graphics.withRenderer window $ \renderer ->
-    Painter.withPainter renderer scene (lookOption options) (waterOption options) $ \picture -> do
+    Painter.withPainter renderer scene (lookOption options) (waterOption options) (contactOption options) $ \picture -> do
       Window.showWindow window
       draw window picture Nothing (ViewState defaultOrbit Nothing False)
   where
