@@ -219,7 +219,7 @@ logs-dir: .work/packaging/cabal-logs
         Copy-Item -LiteralPath $original -Destination (Join-Path $toolchainNotices $file)
     }
 
-    # Use only Windows on PATH. An invalid Cabal data directory proves the local template works.
+    # Use only Windows on PATH and verify independence from Cabal data files.
     $previousPath = $env:Path
     $previousDataDir = $env:ametsuchi_datadir
     Push-Location -LiteralPath $stage

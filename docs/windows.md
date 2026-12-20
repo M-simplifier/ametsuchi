@@ -13,8 +13,9 @@ Invoke-Item -LiteralPath .\my-harbour.html
 ~~~
 
 Each review command writes a new file. Keep `libgmp-10.dll` next to
-`ametsuchi.exe` and keep the template at `studio/review.html`. The
-executable finds its template beside itself from any current directory.
+`ametsuchi.exe`. The review template is compiled into the CLI. The ZIP
+also includes the editable source at `studio/review.html`. Rebuild the
+executable to use a changed template.
 
 ## Build the Windows ZIP
 

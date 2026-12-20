@@ -1,3 +1,4 @@
+{-# LANGUAGE TemplateHaskell #-}
 module Output (readUtf8, saveNew, review, cliff) where
 
 import Ametsuchi.Types (V3(..))
@@ -10,11 +11,10 @@ import Control.Monad (when)
 import qualified Data.ByteString as BS
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
-import Paths_ametsuchi (getDataFileName)
-import System.Directory (doesFileExist, doesPathExist, listDirectory, removeFile, renameFile)
-import System.Environment (getExecutablePath)
+import Language.Haskell.TH.Syntax (addDependentFile, lift, runIO)
+import System.Directory (doesPathExist, listDirectory, removeFile, renameFile)
 import System.IO (hClose, hSetEncoding, hPutStr, openBinaryTempFile, utf8)
-import System.FilePath ((</>), takeDirectory, takeFileName, equalFilePath)
+import System.FilePath (takeDirectory, takeFileName, equalFilePath)
 
 readUtf8 :: FilePath -> IO String
 readUtf8 path = do
@@ -43,18 +43,24 @@ saveNew path payload = do
       occupied <- any (equalFilePath (takeFileName path)) <$> listDirectory dir
       when (exists || occupied) (fail ("choose a new output file: " ++ path))
 
-review :: Build -> Maybe Build -> IO String
-review a b = do
-  base <- takeDirectory <$> getExecutablePath
-  let file = "studio" </> "review.html"
-      near = base </> file
-  packaged <- doesFileExist near
-  template <- readUtf8 =<< if packaged then pure near else getDataFileName file
+-- Embed the same source used by the web review. This also supports invoking
+-- the binary directly without Cabal's runtime data directory.
+template :: (String,String)
+template = $(do
+  let path = "studio/review.html"
+  addDependentFile path
+  bytes <- runIO (BS.readFile path)
+  html <- either (fail . show) pure (TE.decodeUtf8' bytes)
+  case T.splitOn (T.pack "__AMETSUCHI_DATA__") (T.replace (T.pack "\r\n") (T.pack "\n") html) of
+    [start,end] -> lift (T.unpack start, T.unpack end)
+    _ -> fail "missing or ambiguous review template marker")
+
+review :: Build -> Maybe Build -> String
+review a b =
   let packet = Obj (scene a ++ [("alternative",maybe Null (Obj . scene) b)])
       encoded = "JSON.parse(" ++ concatMap escape (encode (Str (encode packet))) ++ ")"
-  case T.splitOn (T.pack "__AMETSUCHI_DATA__") (T.pack template) of
-    [start,end] -> pure (T.unpack start ++ encoded ++ T.unpack end)
-    _ -> fail "missing or ambiguous review template marker"
+      (start,end) = template
+  in start ++ encoded ++ end
   where
     scene build = [("world",worldJson (source build)), ("revision",Str (revision build))
                   ,("parts",Arr (map partJson (parts build)))]

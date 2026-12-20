@@ -128,7 +128,7 @@ run args = case args of
     b <- case rest of
       [other] -> Just <$> scene other
       _ -> pure Nothing
-    review a b >>= saveNew out
+    saveNew out (review a b)
   ["mcp","-"] -> fail "MCP needs a world file and reserves stdin for messages"
   ["mcp",w] -> scene w >>= Mcp.serve . dispatch
   "solve":options -> checked (Experience.solve options) >>= report

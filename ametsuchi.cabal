@@ -11,8 +11,8 @@ maintainer: M-simplifier
 build-type: Simple
 homepage: https://m-simplifier.github.io/ametsuchi/
 bug-reports: https://github.com/M-simplifier/ametsuchi/issues
-data-files: studio/review.html
 extra-source-files:
+    studio/review.html
     README.md
     README.ja.md
     CONTRIBUTING.md
@@ -85,10 +85,10 @@ executable ametsuchi
   import: checked
   main-is: Main.hs
   hs-source-dirs: app
-  other-modules: Experience, Mcp, Output, Paths_ametsuchi
-  autogen-modules: Paths_ametsuchi
+  other-modules: Experience, Mcp, Output
   build-depends:
     ametsuchi,
+    template-haskell >=2.20 && <2.25,
     directory >=1.3 && <1.4,
     filepath >=1.4 && <1.6
   ghc-options: -threaded -rtsopts
