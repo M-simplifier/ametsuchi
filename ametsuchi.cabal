@@ -1,0 +1,38 @@
+cabal-version: 3.0
+name: ametsuchi
+version: 0.1.0.0
+synopsis: Author and explore spatial worlds with pure functions
+description: Compose generative scenery, trace observations and edit worlds in Haskell.
+category: Game
+license: MIT
+license-file: LICENSE
+author: Masaya Shirasawa
+maintainer: M-simplifier
+build-type: Simple
+homepage: https://m-simplifier.github.io/ametsuchi/
+bug-reports: https://github.com/M-simplifier/ametsuchi/issues
+
+source-repository head
+  type: git
+  location: https://github.com/M-simplifier/ametsuchi.git
+
+common checked
+  default-language: GHC2021
+  ghc-options: -Wall -Wcompat -Wincomplete-record-updates
+  build-depends:
+      base >=4.18 && <4.23,
+      array >=0.5 && <0.6,
+      bytestring >=0.11 && <0.13,
+      containers >=0.6 && <0.9,
+      text >=2.0 && <2.2
+
+library
+  import: checked
+  hs-source-dirs: src
+  exposed-modules:
+    Ametsuchi.Types
+    Ametsuchi.Atlas
+    Ametsuchi.Ground
+    Ametsuchi.Surface
+    Ametsuchi.Geometry
+    Ametsuchi.Spatial
