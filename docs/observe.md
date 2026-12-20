@@ -23,6 +23,42 @@ observeArch parts = do
 
 Inspect `sightSamples` to see the first blocker on each closed line segment. A blocker carries the part ID, its source node ID, and the fraction from eye to target. A sample with no blocker is clear. `sightWindows` gives the first and last timestamps of each consecutive run of clear samples. A single clear sample has equal endpoints. These windows measure visibility at the supplied timestamps. To test a shorter glimpse, add relevant waypoints or reduce the step.
 
+## Follow a moving subject downhill
+
+A walking surface can support every footstep while a crest hides the walker
+from a trailing camera. Try the [quay descent](../examples/Descent.hs) in
+a checkout of the repository.
+
+```sh
+runghc -XGHC2021 -isrc -iexamples examples/Descent.hs
+```
+
+The courier descends five metres onto a quay. At each of 161 positions,
+place the camera 2.4 m over the ground behind the courier and aim at a point
+1.2 m above their feet. Recompute **both** heights for each candidate slope.
+Keeping a previous take's camera positions would measure a different shot.
+
+The [groundSight observation](../examples/GroundSight.hs) divides each sight
+line into 64 intervals and measures the vertical gap from the ground to the
+ray at the endpoints and interior samples. A negative gap means that a
+sample of the ray is below the surface. It returns the smallest gap, its
+position and the fraction along the ray, measured from the camera. Missing
+ground contributes no sample. A ray entirely over gaps returns `Right Nothing`.
+The example treats that result as an unknown measurement.
+
+| Hold fixed | Search at 1 m intervals | Keep at least 15 cm of clearance |
+| --- | --- | --- |
+| Camera 8 m behind the courier | Slope length, 1–12 m | 8–12 m |
+| Slope 4 m long | Camera distance, 1–8 m | 1–4 m |
+
+These are results for the example's camera model and samples. For a game,
+capture the actual camera and subject positions together at each simulation
+step. Query the ground in the same coordinate frame as that line, including
+any transforms at a district boundary. Check separate points such as the
+head and feet. A single ground height does not represent an overhang, a
+translucent material or a prop. Use the part queries above and inspect the
+rendered frames as well.
+
 ## Search worlds or routes
 
 The following check records the original world and route's sampled windows as its reference. It can be applied to new geometry under the same route or to new routes through one world.

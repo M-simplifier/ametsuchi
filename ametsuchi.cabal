@@ -25,6 +25,7 @@ extra-source-files:
     licenses/windows/*.txt
     licenses/windows/*.json
     integrations/hgio/README.md
+    integrations/hgio/CheckContact.ps1
     integrations/hgio/LICENSE
     integrations/hgio/ametsuchi-hgio.cabal
     integrations/hgio/cabal.project
