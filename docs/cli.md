@@ -20,6 +20,7 @@ ametsuchi review examples/harbour.json compare.html town.json
 * `query WORLD BOX.json` reads `lower`, `upper`, optional `tag`, `offset` and `limit` (default 100, maximum 1,000). It tests world-space bounding boxes. Follow `nextOffset` until it is null.
 * `probe WORLD X Y Z` reports surfaces at X,Z, the highest solid support at or below Y and solids containing the point. `sight WORLD X Y Z X Y Z` reports the first blocking part on a segment, with position and owner. Solids and scenic geometry can block a sightline. Triggers are ignored.
 * `audit WORLD REQUEST.json [OTHER]` checks named support and standing room at specified samples. Add a second world to compare revisions. [Check a path](audit.md).
+* `trail WORLD STEPS.json [OTHER]` deposits ordered steps on solid block tops in the first world and projects the live marks into the second. [Move a crate](trails.md).
 * `wind WORLD SECONDS X Y Z` samples the example wind field with the world's seed and the default sun direction. For wind around buildings, compose your own field using [buildingLee](field.md).
 * `mcp WORLD` serves six [MCP tools](mcp.md) over stdio for one preloaded world. All previews are in memory.
 

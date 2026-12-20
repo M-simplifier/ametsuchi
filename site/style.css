@@ -331,6 +331,9 @@ nav .language { color: var(--secondary); border-inline-start: 1px solid var(--ru
 .output-view figure img { width: 100%; height: auto; border-radius: 4px; }
 .output-view figcaption { margin-top: 9px; color: var(--secondary); font-size: 12px; }
 .output-view figcaption a { white-space: nowrap; }
+.yard-link { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.yard-link h3 { font: 500 clamp(21px, 2.3vw, 28px)/1.35 var(--serif); margin-bottom: 9px; }
+.yard-link a { font-weight: 600; }
 .install { padding-block: clamp(41px, 7vw, 84px); }
 .build h3 { font: 500 clamp(23px, 2.8vw, 35px)/1.18 var(--serif); margin-bottom: 10px; }
 .download {

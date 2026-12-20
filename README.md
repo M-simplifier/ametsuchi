@@ -8,6 +8,16 @@ Ametsuchi is a world authoring library and toolkit from Masaya’s Studio. Write
 
 ![Bellwater at sunset, rendered with the HGIO adapter](https://m-simplifier.github.io/ametsuchi/harbour-vulkan-dusk.png)
 
+## Follow footprints in 0.2
+
+[Move the crate in the yard](https://m-simplifier.github.io/ametsuchi/yard.html?lang=en). Prints on the lid turn with it while tracks in the grass fade in place. The Windows ZIP includes the offline example in `yard.html`.
+
+```powershell
+.\ametsuchi.exe trail examples/yard.json examples/footsteps.json examples/yard-moved.json
+```
+
+`Ametsuchi.Trail` records a point in its support's own frame. `Ametsuchi.Placement` uses one box pose to test footing, support and sightlines. The 0.1 API and saved worlds still work. [Moving raft example](examples/MovingDeck.hs) · [Tracks and recovery](docs/trails.md)
+
 ## Take your first look
 
 Unzip the [Windows build](https://github.com/M-simplifier/ametsuchi/releases/latest). Open **harbour.html** locally. Pick a window above the quay, change the glass colour, and download the edits. Move the downloaded file into the unzipped folder as `edits.json`. In PowerShell, run these commands there.

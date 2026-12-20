@@ -8,6 +8,16 @@
 
 ![HGIO で描いた日没の港町](https://m-simplifier.github.io/ametsuchi/harbour-vulkan-dusk.png)
 
+## 0.2 で足跡を追う
+
+[中庭の木箱を動かす](https://m-simplifier.github.io/ametsuchi/yard.html)と、箱の上の足跡は一緒に回り、芝生の跡はその場で薄れていきます。Windows 版では `yard.html` をオフラインで開けます。
+
+```powershell
+.\ametsuchi.exe trail examples/yard.json examples/footsteps.json examples/yard-moved.json
+```
+
+`Ametsuchi.Trail` は面の識別子とその面の上の座標で接点を記録します。`Ametsuchi.Placement` は同じ箱の形から、立てる場所、底の支え、視線の遮りを調べます。既存の世界ファイルと 0.1 の API をそのまま使えます。[いかだの作例](examples/MovingDeck.hs) · [踏み跡と回復の計算](docs/trails.md)
+
 ## 夕暮れの港町に手を入れる
 
 [Windows 版](https://github.com/M-simplifier/ametsuchi/releases/latest) を展開して **harbour.html** を開きます。宿屋の窓を一枚選び、色を変えて編集 JSON を保存してください。ファイルに `edits.json` と名前をつけ、展開したフォルダーに置きます。その場所で PowerShell を開きます。

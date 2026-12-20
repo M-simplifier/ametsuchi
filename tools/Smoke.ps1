@@ -247,6 +247,11 @@ try {
     Assert-Result ($trace['windows'].Count -eq 1 -and $trace['windows'][0]['start'] -eq 3.75 `
         -and $trace['windows'][0]['end'] -eq 4.25) 'Trace did not find the expected baseline window.'
 
+    $trail = Read-Json (Invoke-Ametsuchi @('trail', (Join-Path $root 'examples/yard.json'),
+        (Join-Path $root 'examples/footsteps.json'), (Join-Path $root 'examples/yard-moved.json')))
+    Assert-Result ($trail.steps -eq 9 -and $trail.patches.Count -eq 7 -and
+        $trail.patches[2].position[0] -eq 2.25 -and $trail.patches[2].position[2] -eq -0.5 -and
+        $trail.patches[5].position[0] -eq -3 -and $trail.patches[5].wear -gt 0.72) 'Trail did not follow its supports.'
     Test-Mcp $world $revision $newRevision $box $edits
     Assert-Result ($sourceBytes -ceq [Convert]::ToBase64String([IO.File]::ReadAllBytes($world))) 'An operation modified the source file.'
 } finally {

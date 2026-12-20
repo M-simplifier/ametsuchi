@@ -67,7 +67,7 @@ and checks that the viewer rejects an unknown mode.
 ```
 
 Only the optional viewer needs Haskell Game IO 0.4.1.0. Saved worlds and
-the Ametsuchi 0.1.0.0 library work unchanged.
+both the Ametsuchi 0.1 and 0.2 libraries work with this viewer.
 
 ## Parts and materials
 

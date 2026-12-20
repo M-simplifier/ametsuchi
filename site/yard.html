@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>木箱と足跡 · Ametsuchi</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f3eb;--ink:#193943;--sea:#1f5768;--rule:#ccd3c7;--rust:#964d31;--serif:Georgia,"Yu Mincho","Hiragino Mincho ProN",serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Yu Gothic",sans-serif}
+header,main{width:min(1120px,92%);margin:auto}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header{padding:21px 0;border-bottom:1px solid var(--rule)}
+header a:first-child{font:600 21px var(--serif);text-decoration:none}
+a{color:var(--sea);text-underline-offset:4px}
+h1{font:500 clamp(27px,4.2vw,55px)/1.32 var(--serif);margin:clamp(24px,5vw,54px) 0 12px}
+p{margin:0 0 18px}
+section{display:grid;grid-template-columns:2.15fr 1fr;align-items:center;gap:4%;margin-top:26px}
+figure{margin:0}
+svg{display:block;width:100%;border-radius:5px;background:#abc389}
+figcaption{margin:10px 0;color:#485d60;font-size:14px}
+fieldset{padding:0;border:0;display:flex;margin:0 0 18px;gap:6px}
+legend,label[for=seconds]{font-weight:650}
+legend{margin-bottom:9px}
+fieldset label{position:relative;flex:1}
+fieldset input{position:absolute;opacity:0}
+fieldset span{display:block;border:1px solid var(--sea);border-radius:4px;text-align:center;padding:10px 3px;font-weight:600;cursor:pointer;font-size:15px}
+input:checked+span{background:var(--sea);color:#fff}
+input:focus-visible+span{outline:3px solid var(--rust);outline-offset:2px}
+input[type=range]{width:100%;margin:7px 0;height:26px;accent-color:var(--sea);cursor:pointer}
+dl{margin:12px 0}dl>div{border-top:1px solid var(--rule);padding:7px 0}
+dd,output{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+#note{min-height:3.4em;margin:0;font-size:15px;color:var(--rust)}
+footer{border-top:1px solid var(--rule);padding:18px 0 28px;margin:24px 0 0;font-size:14px}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:790px){section{display:block}aside{margin-top:18px}header{padding:14px 0}#note{min-height:0}}
+</style>
+</head>
+<body>
+<header><a id="home" href="./">天地　Ametsuchi</a><a id="switch" href="?lang=en">English</a></header>
+<main>
+<h1 id="title">木箱を動かすと、足跡はどこへ？</h1>
+<p id="intro">芝生から木箱へ、二匹が残した9歩。最後の一歩から、少しずつ時計を進めてみましょう。</p>
+<section>
+<figure>
+<svg viewBox="0 0 1000 600" role="img" aria-labelledby="desc">
+<title id="desc">芝生と木箱を上から見た図。木箱の上の三つの足跡は、箱を移動すると一緒に移ります。</title>
+<defs>
+  <pattern id="turf" width="73" height="59" patternUnits="userSpaceOnUse">
+    <path d="M6 16l5 5 4-8M43 43l6 5 5-7M32 23l3-4" fill="none" stroke="#608454" opacity=".33" stroke-width="2.5"/>
+    <circle cx="19" cy="52" r="2.4" fill="#eef2bd" opacity=".65"/>
+  </pattern>
+  <pattern id="oak" width="200" height="30" patternUnits="userSpaceOnUse">
+    <rect width="200" height="30" fill="#e8ad69"/>
+    <path d="M0 2h200M4 12q50-9 100-2t92-1M26 24q45-6 90-2" stroke="#975836" opacity=".55" stroke-width="2" fill="none"/>
+  </pattern>
+  <g id="paw" fill="#462f25">
+    <path d="M-12 1Q-3-10 7 1T5 14Q1 12-7 14Q-18 14-12 1Z"/>
+    <ellipse cx="-14" cy="-6" rx="4" ry="5"/><ellipse cx="-6" cy="-13" rx="4.5" ry="6"/>
+    <ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4" ry="5"/>
+  </g>
+  <g id="flower"><path d="M0-10v20M-10 0h20M-7-7L7 7M-7 7L7-7" stroke="#fffce0" stroke-width="7" stroke-linecap="round"/><circle r="5" fill="#edac47"/></g>
+  <g id="bush"><circle cy="8" r="47" fill="#395f4c"/><circle cx="-25" r="31" fill="#537958"/><circle cx="20" cy="-9" r="34" fill="#72955b"/><circle cy="-27" r="22" fill="#84a964"/></g>
+</defs>
+<rect width="1000" height="600" fill="#abc389"/>
+<path fill="#98b87d" d="M-10 240Q130 80 461 169T1010 48V0H0M250 610Q398 433 540 470T1010 365V620"/>
+<rect width="1000" height="600" fill="url(#turf)"/>
+<g id="garden"></g>
+<path id="ray" d="M700 500V100" stroke="#fdf9db" stroke-width="9" fill="none"/>
+<path d="M700 500V100" stroke="#234a51" stroke-dasharray="9 9" stroke-width="3.5" fill="none"/>
+<g fill="#193943" stroke="#fffcea" stroke-width="4">
+<circle cx="700" cy="100" r="12"/><path d="M678 500Q700 472 722 500Q700 528 678 500Z"/>
+<circle cx="700" cy="500" r="6" fill="#fffcea"/>
+</g>
+<g id="grass"></g>
+<g id="crate" transform="translate(300 300)">
+  <rect x="-91" y="-51" width="205" height="126" rx="3" fill="#4e4f38" opacity=".4"/>
+  <rect x="-100" y="-60" width="200" height="120" fill="url(#oak)" stroke="#814520" stroke-width="4"/>
+  <path d="M-87-59V59M87-59V59" stroke="#9f562b" stroke-width="18"/>
+  <path d="M-88-59V59M86-59V59" stroke="#cf8142" stroke-width="13"/>
+  <path d="M-87-49v1m0 95v1M87-49v1m0 95v1" stroke="#614534" stroke-width="6" stroke-linecap="round"/>
+  <g id="lid"></g>
+</g>
+<g transform="translate(456 550)" stroke="#244138" stroke-width="3"><path d="M0 0v10h100V0"/></g>
+<text x="506" y="543" text-anchor="middle" fill="#244138" font-family="system-ui" font-size="23" font-weight="600">1 m</text>
+</svg>
+<figcaption id="caption">上から見た中庭。白い線は地上40 cmの視線です。木箱の高さは80 cmです。</figcaption>
+</figure>
+<aside>
+<fieldset><legend id="pose">木箱の位置</legend>
+<label><input type="radio" name="pose" value="0" checked><span id="before">移動前</span></label>
+<label><input type="radio" name="pose" value="1"><span id="after">移動後</span></label>
+</fieldset>
+<div class="row"><label id="time-label" for="seconds">最後の一歩から</label><output id="clock" for="seconds">0 s</output></div>
+<input id="seconds" type="range" min="0" max="36" value="0" step="1">
+<dl>
+<div class="row"><dt id="soil-label">芝生に残る跡</dt><dd id="soil-count"></dd></div>
+<div class="row"><dt id="box-label">箱に残る跡</dt><dd id="box-count"></dd></div>
+<div class="row"><dt id="line-label">視線</dt><dd id="sight"></dd></div>
+</dl>
+<p id="note" role="status"></p>
+</aside>
+</section>
+<footer><p id="source">コマンドの出力を図にした作例です。同じ区画の足跡は重なり、濃さが毎秒0.025ずつ減ります。木箱は右へ4 m移し、90度回します。</p>
+<code>ametsuchi trail examples/yard.json examples/footsteps.json examples/yard-moved.json</code>
+<p><a id="guide" href="https://github.com/M-simplifier/ametsuchi/blob/main/docs/trails.md">Haskell と JSON の使い方 ↗</a></p></footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const en = new URLSearchParams(location.search).get("lang")==="en";
+if (en) {
+  document.documentElement.lang="en";
+  document.title="Tracks in the yard · Ametsuchi";
+  el("switch").href="?lang=ja";
+  el("home").href="en/";
+  const copy = {switch:"日本語", title:"Which tracks move with the crate?",
+    intro:"Two animals left nine prints in the yard. Advance the clock from their last step.",
+    desc:"Overhead view. The three prints on the lid travel with it across the grass.",
+    caption:"The white sightline runs 40 cm above the ground. The crate stands 80 cm tall.",
+    pose:"Crate position", before:"Before",after:"After","time-label":"Since the last step",
+    "soil-label":"Patches on grass","box-label":"Patches on lid","line-label":"Sightline",
+    source:"This diagram uses the command output. Prints in one cell add together. Wear fades by 0.025 per second. The crate moves 4 m right and turns 90 degrees.",
+    guide:"Haskell and JSON guide ↗"};
+  Object.entries(copy).forEach(([k,v])=>el(k).textContent=v);
+}
+if(location.protocol==="file:") el("home").href="https://m-simplifier.github.io/ametsuchi/"+(en?"en/":"");
+function symbol(group, id, x, y, rotation, scale) {
+  const item=document.createElementNS("http://www.w3.org/2000/svg","use");
+  item.setAttribute("href","#"+id);
+  item.setAttribute("transform","translate("+x+" "+y+") rotate("+rotation+") scale("+scale+")");
+  el(group).appendChild(item);
+  return item;
+}
+for(let i=0;i<15;i++) symbol("garden","bush",i*71,8+16*Math.sin(i*1.61),i*51,0.84+0.17*Math.cos(i));
+for(let i=0;i<10;i++) symbol("garden","bush",994+18*Math.sin(i*2),i*70,18*i,1.05);
+for(const [x,y] of [[141,129],[274,91],[853,456],[448,125],[83,302],[313,503],[841,199]]) {
+  for(let i=0;i<5;i++) symbol("garden","flower",x+26*Math.sin(i*6.7),y+25*Math.cos(i*2),i*32,0.45+i*0.08);
+}
+// The seven active cells of the supplied trail at t=4s, in local metres.
+const cells=[["lid",-0.5,0.25,0.65],["lid",0,-0.125,0.6625],["lid",0.5,0.25,0.875],
+  ["grass",-4,1.5,0.3],["grass",-3.5,1.25,0.7125],["grass",-3,1,0.725],["grass",-2.5,0.75,0.3375]];
+const marks=cells.map(([part,x,z])=>symbol(part,"paw",x*100+(part==="grass"?500:0),z*100+(part==="grass"?300:0),part==="grass"?62:90,1.15));
+function draw(){
+  const moved=document.querySelector("input[name=pose]:checked").value==="1";
+  const t=Number(el("seconds").value);
+  el("clock").textContent=t+" s";
+  el("crate").setAttribute("transform",moved?"translate(700 300) rotate(-90)":"translate(300 300)");
+  el("ray").setAttribute("d",moved?"M700 500V400":"M700 500V100");
+  const counts={lid:0,grass:0};
+  cells.forEach(([part,x,z,start],i)=>{
+    const left=Math.max(0,start-t*0.025);
+    marks[i].setAttribute("opacity",Math.sqrt(left));
+    if(left>0) counts[part]++;
+  });
+  el("soil-count").textContent=counts.grass;
+  el("box-count").textContent=counts.lid;
+  el("sight").textContent=moved?(en?"Blocked at 1 m":"1 m 先で遮蔽"):(en?"Clear":"通る");
+  el("note").textContent=(t>=35 ? (en?"All seven patches have faded. Rewind to see them again.":"足跡はすべて消えました。時計を戻してみましょう。"):
+    moved?(en?"The crate blocks the view. Its prints turned with the lid.":"木箱が視線を遮ります。箱の跡も一緒に回りました。"):
+    (en?"The two darker patches on the grass each received two steps.":"芝生の中央の2か所は、それぞれ2歩ずつ重なった跡です。"));
+}
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",draw));
+draw();
+</script>
+</body>
+</html>

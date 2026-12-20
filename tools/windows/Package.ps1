@@ -191,6 +191,7 @@ logs-dir: .work/packaging/cabal-logs
     $studio = Join-Path $stage 'studio'
     $null = [IO.Directory]::CreateDirectory($studio)
     Copy-Item -LiteralPath (Join-Path $root 'studio/review.html') -Destination $studio
+    Copy-Item -LiteralPath (Join-Path $root 'site/yard.html') -Destination $stage
 
     $sources = Join-Path $stage 'licenses/sources'
     $null = [IO.Directory]::CreateDirectory($sources)

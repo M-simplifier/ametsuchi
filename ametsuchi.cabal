@@ -1,6 +1,6 @@
 cabal-version: 3.0
 name: ametsuchi
-version: 0.1.0.0
+version: 0.2.0.0
 synopsis: Author and explore spatial worlds with pure functions
 description: Compose generative scenery, trace observations and edit worlds in Haskell.
 category: Game
@@ -13,6 +13,7 @@ homepage: https://m-simplifier.github.io/ametsuchi/
 bug-reports: https://github.com/M-simplifier/ametsuchi/issues
 extra-source-files:
     studio/review.html
+    site/yard.html
     README.md
     README.ja.md
     CONTRIBUTING.md
@@ -56,6 +57,8 @@ library
     Ametsuchi.Audit
     Ametsuchi.Ground
     Ametsuchi.Surface
+    Ametsuchi.Trail
+    Ametsuchi.Placement
     Ametsuchi.Geometry
     Ametsuchi.Spatial
     Ametsuchi.Codec
@@ -86,7 +89,7 @@ executable ametsuchi
   import: checked
   main-is: Main.hs
   hs-source-dirs: app
-  other-modules: Experience, Mcp, Output
+  other-modules: Experience, Mcp, Output, Tracks
   build-depends:
     ametsuchi,
     template-haskell >=2.20 && <2.25,
@@ -107,6 +110,9 @@ test-suite ametsuchi-tests
     Experience
     Mcp
     TerrainTests
+    Tracks
+    TrailTests
+    PlacementTests
     AuditTests
     SpatialTests
     GeometryTests

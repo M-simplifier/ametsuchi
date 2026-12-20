@@ -13,6 +13,7 @@ import Control.Monad (unless, when)
 import Data.List (intercalate)
 import qualified Experience
 import qualified Mcp
+import qualified Tracks
 import Output
 import System.Environment (getArgs)
 import System.IO (hSetEncoding, stderr, stdout, utf8)
@@ -96,7 +97,14 @@ run args = case args of
   [] -> putStr help
   ["--help"] -> putStr help
   ["help"] -> putStr help
-  ["--version"] -> putStrLn "0.1.0.0"
+  ["--version"] -> putStrLn "0.2.0.0"
+  ("trail":w:request:rest) | length rest <= 1 -> do
+    before <- scene w
+    config <- readJson request
+    after <- case rest of
+      [other] -> scene other
+      _ -> pure before
+    checked (Tracks.run before after config) >>= report
   ["inspect",w] -> tool w "inspect" (Obj [])
   ["inspect",w,k] -> tool w "inspect" (Obj [("id",Str k)])
   ["query",w,path] -> readJson path >>= tool w "query"
@@ -162,7 +170,7 @@ run args = case args of
 
 help :: String
 help = unlines
-  [ "Ametsuchi 0.1.0.0 | world authoring in metres, seconds and radians"
+  [ "Ametsuchi 0.2.0.0 | world authoring in metres, seconds and radians"
   , "  ametsuchi inspect WORLD [ID]"
   , "  ametsuchi query WORLD BOX.json"
   , "  ametsuchi probe WORLD X Y Z"
@@ -180,6 +188,7 @@ help = unlines
   , "  ametsuchi baseline OUT.json"
   , "  ametsuchi witness N OUT.json"
   , "  ametsuchi trace WORLD REQUEST.json"
+  , "  ametsuchi trail WORLD STEPS.json [MOVED_WORLD]"
   , "  ametsuchi search WORLD REQUEST.json"
   , "  ametsuchi wind WORLD SECONDS X Y Z"
   , "  ametsuchi plan WORLD OUT.svg"

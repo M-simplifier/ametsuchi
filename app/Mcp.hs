@@ -137,7 +137,7 @@ legacyVersions :: [String]
 legacyVersions = [legacyVersion, "2025-06-18"]
 
 implementation, capabilities, instructions :: (String, J)
-implementation = ("serverInfo", Obj [("name", Str "ametsuchi"), ("version", Str "0.1.0.0")])
+implementation = ("serverInfo", Obj [("name", Str "ametsuchi"), ("version", Str "0.2.0.0")])
 capabilities = ("capabilities", Obj [("tools", Obj [])])
 instructions = ("instructions", Str "Inspect the loaded world, then use its IDs to preview and compare proposed edits in memory.")
 

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "seed": 24,
+  "nodes": [
+    {"id":"lawn","at":[0,-0.2,0],"yaw":0,"form":{"type":"block","size":[10,0.2,6]},"colour":"#94ad72","use":"solid","tags":[]},
+    {"id":"crate","at":[-2,0,0],"yaw":0,"form":{"type":"block","size":[2,0.8,1.2]},"colour":"#bf7544","use":"solid","tags":[]}
+  ],
+  "touches": []
+}
