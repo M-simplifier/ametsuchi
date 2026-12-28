@@ -55,8 +55,12 @@ unit word = fromIntegral (word `shiftR` 40) / 16777216
 
 -- | Walk a leader and alternate its side shoots around the light.
 -- The cross-sectional area at each fork is shared by its two children.
--- Invalid inputs yield an empty tree. Build once per seed, site and detail.
+-- A coarser tree keeps the inner branches and puts larger clusters at
+-- the new tips. Cache each tree by seed, habit, site and detail.
+-- Non-finite inputs or non-positive height, width or girth yield no tree.
 grow :: RealFloat s => Detail -> Int -> Habit s -> Site s -> Tree s
+{-# SPECIALIZE grow :: Detail -> Int -> Habit Float -> Site Float -> Tree Float #-}
+{-# SPECIALIZE grow :: Detail -> Int -> Habit Double -> Site Double -> Tree Double #-}
 grow detail seed (Habit width thick up bend foliage) (Site h age (wx,wz) (lx,lz))
   | not (all finite [width,thick,up,bend,foliage,h,age,wx,wz,lx,lz])
     || h <= 0 || width <= 0 || thick <= 0 || foliage < 0 = Tree [] []
@@ -128,6 +132,8 @@ grow detail seed (Habit width thick up bend foliage) (Site h age (wx,wz) (lx,lz)
 -- an exact prefix. Reject points on unsuitable ground in the application.
 -- Orientations are radians, size is a multiplier in [0.7,1.3].
 scatter :: RealFloat s => Int -> Int -> (s,s) -> [Sprig s]
+{-# SPECIALIZE scatter :: Int -> Int -> (Float,Float) -> [Sprig Float] #-}
+{-# SPECIALIZE scatter :: Int -> Int -> (Double,Double) -> [Sprig Double] #-}
 scatter seed count (rx,rz)
   | count <= 0 || not (finite rx && finite rz && rx > 0 && rz > 0) = []
   | otherwise = map plant [0 .. count-1]

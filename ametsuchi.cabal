@@ -111,6 +111,7 @@ test-suite ametsuchi-tests
     Experience
     Mcp
     TerrainTests
+    BotanyTests
     Tracks
     TrailTests
     PlacementTests
