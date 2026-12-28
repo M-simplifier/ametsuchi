@@ -1,7 +1,7 @@
 module Ametsuchi.Generator.Common
   ( Site, fromNode, branch, shift, mark, material, recolour
   , structure, ornament, upright, blend, shade, sample, between
-  , positive, finite, positiveSize
+  , positive, finite, positiveSize, mixWord
   ) where
 
 import Ametsuchi.Types

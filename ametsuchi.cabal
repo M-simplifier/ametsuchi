@@ -54,6 +54,7 @@ library
   exposed-modules:
     Ametsuchi.Types
     Ametsuchi.Atlas
+    Ametsuchi.Botany
     Ametsuchi.Audit
     Ametsuchi.Ground
     Ametsuchi.Surface
