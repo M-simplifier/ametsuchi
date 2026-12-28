@@ -97,7 +97,7 @@ run args = case args of
   [] -> putStr help
   ["--help"] -> putStr help
   ["help"] -> putStr help
-  ["--version"] -> putStrLn "0.2.0.0"
+  ["--version"] -> putStrLn "0.3.0.0"
   ("trail":w:request:rest) | length rest <= 1 -> do
     before <- scene w
     config <- readJson request
@@ -170,7 +170,7 @@ run args = case args of
 
 help :: String
 help = unlines
-  [ "Ametsuchi 0.2.0.0 | world authoring in metres, seconds and radians"
+  [ "Ametsuchi 0.3.0.0 | world authoring in metres, seconds and radians"
   , "  ametsuchi inspect WORLD [ID]"
   , "  ametsuchi query WORLD BOX.json"
   , "  ametsuchi probe WORLD X Y Z"
