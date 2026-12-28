@@ -8,6 +8,12 @@ Ametsuchi is a world authoring library and toolkit from Masaya’s Studio. Write
 
 ![Bellwater at sunset, rendered with the HGIO adapter](https://m-simplifier.github.io/ametsuchi/harbour-vulkan-dusk.png)
 
+## Build arches and grow trees in 0.3
+
+[Open the sea breeze arcade](https://m-simplifier.github.io/ametsuchi/arcade.html?lang=en) and switch from 4 to 64 arc segments. Watch the joints between the wall and rim. Move a tree from a sheltered garden to a windswept cape. The Windows ZIP includes the offline example in `arcade.html`.
+
+[Masonry](examples/Arcade.hs) produces triangles for passages, window frames, glass and curbs. [Botany](examples/Grove.hs) produces tapered branches, foliage clusters and planting positions. Both are additive Haskell APIs. Existing JSON and CLI workflows stay the same. [Dimensions and examples](docs/arcade.md)
+
 ## Follow footprints in 0.2
 
 [Move the crate in the yard](https://m-simplifier.github.io/ametsuchi/yard.html?lang=en). Prints on the lid turn with it while tracks in the grass fade in place. The Windows ZIP includes the offline example in `yard.html`.

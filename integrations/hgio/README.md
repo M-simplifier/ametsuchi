@@ -66,8 +66,9 @@ and checks that the viewer rejects an unknown mode.
 ./CheckContact.ps1 -Exe (cabal list-bin --offline exe:ametsuchi-hgio) -Destination captures/check
 ```
 
-Only the optional viewer needs Haskell Game IO 0.4.1.0. Saved worlds and
-both the Ametsuchi 0.1 and 0.2 libraries work with this viewer.
+Only the optional viewer needs Haskell Game IO 0.4.1.0. It reads saved
+worlds with Ametsuchi 0.1 through 0.3. The new Haskell-only tree and
+masonry meshes are separate from the saved world format.
 
 ## Parts and materials
 

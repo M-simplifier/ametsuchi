@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海風の回廊 · あめつち</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f5ec;color:#183f42;font:16px/1.6 system-ui,"Yu Gothic",sans-serif;margin:0}
+main{width:min(1120px,94%);margin:0 auto 3rem}
+header,.stats,.tools,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c7cdc0;padding:17px 0 12px}
+a{color:#165b61;text-underline-offset:4px}
+header strong{letter-spacing:.1em}
+h1{font:600 clamp(1.8rem,4vw,3rem)/1.2 Georgia,"Yu Mincho",serif;margin:.48em 0}
+p{margin:.55em 0}
+canvas{display:block;width:100%;height:auto;background:#9ac6c0;border-radius:3px}
+.tools{margin-top:1rem;gap:16px;align-items:end}
+label{display:grid;gap:4px;font-size:.86rem;font-weight:600;flex:1 1 auto}
+select,button{font:inherit;font-size:1rem;color:inherit;background:#fffdf7;border:1px solid #99aea4;border-radius:5px;padding:.55rem;min-height:46px}
+button{cursor:pointer}button[aria-pressed=true]{color:white;background:#174f57}
+.stats{font:600 .94rem/1.5 system-ui;font-variant-numeric:tabular-nums;padding:10px 0;border-bottom:1px solid #c7cdc0}
+small{display:block;color:#475d5d;max-width:90ch}
+@media(max-width:620px){.tools{gap:8px}.stats{gap:2px}label{flex-basis:46%}button{flex-grow:1}}
+</style>
+<main>
+<header><strong>AMETSUCHI　/　0.3</strong><a id="lang" href="?lang=en">English</a></header>
+<div class="row"><h1 id="title">海風の回廊</h1><a id="source" href="https://github.com/M-simplifier/ametsuchi/blob/main/examples/Arcade.hs">Haskell の作例 ↗</a></div>
+<canvas width="2400" height="1056" id="view" role="img" aria-label="海を望む三つの門と木"></canvas>
+<div class="stats" aria-live="polite"><span id="stone"></span><span id="plant"></span></div>
+<div class="tools">
+<label><span id="shapeLabel">開口の形</span><select id="shape"><option>角形</option><option>扁平なアーチ</option><option selected>半円アーチ</option></select></label>
+<label><span id="countLabel">弧の分割数</span><select id="count"><option>4</option><option selected>16</option><option>64</option></select></label>
+<label><span id="siteLabel">木の育つ場所</span><select id="site"><option>風のない庭</option><option selected>海風の岬</option><option>光を探す若木</option></select></label>
+<label><span id="detailLabel">枝の細かさ</span><select id="detail"><option>遠景</option><option>中景</option><option selected>近景</option></select></label>
+<button id="wire" aria-pressed="false">三角形を表示</button>
+</div>
+<p id="tip">三角形を表示して、弧を4分割から64分割に。縁と壁をつなぐ点が増えても、アーチの頂点と両端は動きません。</p>
+<small id="caption">Haskell で生成した門と樹木の正面図です。壁と縁の表側をミリ単位で投影し、枚数には裏面と奥行きも含めています。木のシードは42。海や建物の遠景はこの図のための背景です。</small>
+<noscript>JavaScript を有効にしてください。 Enable JavaScript to compare the meshes.</noscript>
+</main>
+<script src="arcade-data.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), en=new URLSearchParams(location.search).get('lang')==='en';
+if(en){
+  document.documentElement.lang='en'; document.title='Sea breeze arcade · Ametsuchi';
+  $('lang').href='arcade.html'; $('view').setAttribute('aria-label','Three gateways overlooking the sea and a tree');
+  const words={lang:'日本語',title:'Sea breeze arcade',source:'Haskell example ↗',shapeLabel:'Opening',
+    countLabel:'Arc segments',siteLabel:'Growing conditions',detailLabel:'Tree detail',wire:'Show triangles',
+    tip:'Show the triangles and increase the arc from 4 to 64 segments. The joints multiply while the apex and both ends stay put.',
+    caption:'Front view of a gateway and tree generated in Haskell. Front faces are projected to the nearest millimetre. Counts include the sides and back. The tree uses seed 42. The distant coast is an illustrated backdrop.'};
+  for(const [id,value] of Object.entries(words)) $(id).textContent=value;
+  for(const [id,names] of Object.entries({shape:['Rectangle','Low arch','Semicircle'],site:['Sheltered garden','Sea breeze','Young tree seeking light'],detail:['Far','Mid','Near']}))
+    names.forEach((s,k)=>$(id).options[k].textContent=s);
+}
+const c=$('view').getContext('2d');
+function rect(x,y,w,h,col){ c.fillStyle=col;c.fillRect(x,y,w,h) }
+function oval(x,y,a,b,col){ c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fill() }
+function poly(points,col,stroke=col,thickness=0.55){
+  c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.closePath();
+  c.fillStyle=col;c.fill();c.strokeStyle=stroke;c.lineWidth=thickness;c.stroke();
+}
+function sky(){
+  const g=c.createLinearGradient(0,0,0,340);
+  g.addColorStop(0,'#318f9f');g.addColorStop(.58,'#9dd9cb');g.addColorStop(1,'#fff1be');rect(0,0,1200,460,g);
+  oval(633,204,63,63,'#ffefb932');oval(633,204,39,39,'#fff1bb61');oval(633,204,26,26,'#fffcdd');
+  for(let i=0;i<2;i++){
+    let p=[0,380];for(let x=0;x<=1200;x+=20)p.push(x,288+i*21+Math.sin(x*.018+2*i)*20+Math.cos(x*.043)*7);
+    poly(p.concat([1200,380]),i?'#5c9995':'#93bdb0');
+  }
+  rect(0,333,1200,130,'#30858d');
+  for(let i=0;i<97;i++)rect(i*67%1200,335+i*29%95,10+i%28,1,'#c9ead977');
+  for(let i=0;i<28;i++)rect(624+Math.sin(i*5)*i*1.5,335+3*i,12+i,2,'#fff1b3ad');
+  for(let i=0;i<13;i++){
+    const x=753+31*i,y=302+Math.sin(i*12.9)*19-i;
+    rect(x,y,32,340-y,i%2?'#f6dda7':'#fcf0ce');poly([x-3,y,x+14,y-16,x+35,y],i%3?'#b66044':'#6c6460');
+    rect(x+13,y+7,6,10,'#395769');
+  }
+  rect(1010,211,26,87,'#fbf0d4');rect(1006,204,34,8,'#994730');
+  rect(1011,186,24,18,'#344d59');rect(1015,189,16,11,'#ffe5a2');poly([1004,186,1023,167,1042,186],'#c66644');
+  for(const [x,y,s] of [[565,239,1],[545,216,.7],[674,170,.75]]){
+    poly([x-12*s,y-3,x,y,x+11*s,y-5,x,y+3],'#295763');
+  }
+  poly([556,370,608,370,596,378,563,378],'#434958');
+  poly([580,364,580,321,556,365],'#fff5d6');poly([584,365,584,336,604,364],'#edab65');
+}
+function draw(){
+  const kind=$('shape').selectedIndex,detail=$('detail').selectedIndex;
+  $('count').disabled=kind===0;
+  const bay=bays[kind*3+$('count').selectedIndex], tree=trees[$('site').selectedIndex*3+detail];
+  const wire=$('wire').getAttribute('aria-pressed')==='true';
+  c.setTransform(2,0,0,2,0,0);c.lineJoin='round';sky();
+  rect(0,442,1200,86,'#dbbf91');rect(0,442,1200,11,'#856955');
+  for(let i=-8;i<=8;i++)poly([600+i*76,453,600+i*145,528,602+i*145,528],'#b99d7c');
+  rect(0,487,1200,2,'#b99d7c');
+  const scale=400/4250;
+  for(const x of [200,600,1000]){
+    for(const [faces,col] of [[bay.wall,'#bb6848'],[bay.trim,'#ffdea0']]){
+      for(const tri of faces)poly(tri.map((v,i)=>i%2?442-v*scale:x+v*scale),col,wire?'#62382e':col,wire?1.2:.85);
+    }
+  }
+  if(!wire){
+    for(const x of [0,400,800,1200]){
+      rect(x-52,47,104,395,'#cf8256');rect(x-55,49,13,344,'#a75641');
+      rect(x-57,203,114,7,'#e8a86e');rect(x-62,210,124,10,'#ffdea0');rect(x-53,220,106,5,'#9a523c');
+      rect(x-55,396,110,46,'#a6513d');rect(x-59,394,118,8,'#eeae6e');rect(x-60,434,120,8,'#764438');
+    }
+  }
+  rect(0,0,1200,21,'#784337');rect(0,6,1200,8,'#eea468');rect(0,21,1200,14,'#ffe1a6');
+  rect(0,35,1200,8,'#98503c');rect(0,43,1200,6,'#d9925b');
+  oval(177,481,123,10,'#62483255');
+  c.save();c.translate(126,482);c.scale(.088,-.088);
+  for(const [x,y,u,v,a,b] of tree.wood){
+    const l=Math.hypot(v-y,x-u),dx=(v-y)/l,dy=(x-u)/l;
+    poly([x+a*dx,y+a*dy,x-a*dx,y-a*dy,u-b*dx,v-b*dy,u+b*dx,v+b*dy],'#563c35');
+    oval(u,v,b,b,'#563c35');
+  }
+  for(const [x,y,z,a,b] of [...tree.leaves].sort((p,q)=>p[2]-q[2])){
+    oval(x,y,a,b,z<0?'#12554dee':'#207964ee');
+    oval(x+a*.12,y+b*.28,a*.84,b*.72,z<0?'#43885ddd':'#77aa5add');
+    oval(x+a*.28,y+b*.59,a*.43,b*.35,'#c4d96788');
+  }
+  c.restore();
+  $('stone').textContent=en?'One gateway · '+bay.total+' triangles':'門一つの三角形　'+bay.total+' 枚';
+  $('plant').textContent=en?tree.wood.length+' branches · '+tree.leaves.length+' clusters':'枝　'+tree.wood.length+' 本　／　葉塊　'+tree.leaves.length+' 個';
+}
+document.querySelectorAll('select').forEach(s=>s.addEventListener('change',draw));
+$('wire').onclick=()=>{const on=$('wire').getAttribute('aria-pressed')!=='true';$('wire').setAttribute('aria-pressed',String(on));
+  $('wire').textContent=en?(on?'Hide triangles':'Show triangles'):(on?'三角形を隠す':'三角形を表示');draw()};
+draw();
+</script>
+</html>

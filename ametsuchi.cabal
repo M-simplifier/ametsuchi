@@ -14,6 +14,8 @@ bug-reports: https://github.com/M-simplifier/ametsuchi/issues
 extra-source-files:
     studio/review.html
     site/yard.html
+    site/arcade.html
+    site/arcade-data.js
     README.md
     README.ja.md
     CONTRIBUTING.md

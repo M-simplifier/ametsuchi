@@ -4,6 +4,8 @@ Extract the entire Windows x64 ZIP on Windows 10 or 11. Double-click
 `harbour.html` to explore the included Harbour world in your browser. The
 review is a self-contained HTML file and works offline. Open `yard.html`
 to [move a crate with footprints](trails.md) and watch the grass recover.
+Open `arcade.html` to compare [arch subdivisions and tree shapes](arcade.md).
+Keep `arcade-data.js` next to it for offline use.
 
 To review an edited world, open PowerShell in the extracted folder. This
 creates `my-harbour.html` from the included JSON and opens it.

@@ -8,6 +8,12 @@
 
 ![HGIO で描いた日没の港町](https://m-simplifier.github.io/ametsuchi/harbour-vulkan-dusk.png)
 
+## 0.3 で門と木を作る
+
+[海風の回廊を開く](https://m-simplifier.github.io/ametsuchi/arcade.html)。アーチを4分割から64分割にして、壁と縁のつなぎ目を見比べます。風のない庭で育った木を岬へ移すと、幹と梢はどう変わるでしょう。Windows 版は `arcade.html` を開くと手元で試せます。
+
+Haskell の [Masonry](examples/Arcade.hs) は門、窓枠、ガラス、縁石を三角形から組み立てます。[Botany](examples/Grove.hs) は枝の太さと葉のまとまり、草花の位置を決めます。両方ともライブラリ用の追加です。従来の JSON と CLI はそのまま使えます。[寸法と使い方](docs/arcade.md)
+
 ## 0.2 で足跡を追う
 
 [中庭の木箱を動かす](https://m-simplifier.github.io/ametsuchi/yard.html)と、箱の上の足跡は一緒に回り、芝生の跡はその場で薄れていきます。Windows 版では `yard.html` をオフラインで開けます。
