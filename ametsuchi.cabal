@@ -1,6 +1,6 @@
 cabal-version: 3.0
 name: ametsuchi
-version: 0.3.0.0
+version: 0.3.1.0
 synopsis: Author and explore spatial worlds with pure functions
 description: Compose generative scenery, trace observations and edit worlds in Haskell.
 category: Game
@@ -58,6 +58,7 @@ library
     Ametsuchi.Atlas
     Ametsuchi.Botany
     Ametsuchi.Masonry
+    Ametsuchi.Volume
     Ametsuchi.Audit
     Ametsuchi.Ground
     Ametsuchi.Surface
@@ -116,6 +117,7 @@ test-suite ametsuchi-tests
     TerrainTests
     BotanyTests
     MasonryTests
+    VolumeTests
     Tracks
     TrailTests
     PlacementTests
