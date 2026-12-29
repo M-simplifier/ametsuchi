@@ -8,6 +8,10 @@
 
 ![HGIO で描いた日没の港町](https://m-simplifier.github.io/ametsuchi/harbour-vulkan-dusk.png)
 
+## 0.3.1 で門を通れるか調べる
+
+門の中央を通れる旅人が、進路を60 cmずらすとアーチに頭をぶつけます。`Ametsuchi.Volume` は、建物を描く形から、移動中に初めて触れる時刻と面の向き、すでに壁に埋まっていた場合の退避候補を求めます。[Haskell の作例](examples/Doorway.hs) · [移動と復帰の判定](docs/volume.md)
+
 ## 0.3 で門と木を作る
 
 [海風の回廊を開く](https://m-simplifier.github.io/ametsuchi/arcade.html)。アーチを4分割から64分割にして、壁と縁のつなぎ目を見比べます。風のない庭で育った木を岬へ移すと、幹と梢はどう変わるでしょう。Windows 版は `arcade.html` を開くと手元で試せます。

@@ -55,6 +55,12 @@ tests = do
   let blocked = ('c',barrier) : house
   check "no escape through a second solid" (V.free b (2.25,2,0) blocked &&
     (2.25,2,0) `notElem` V.exits b start blocked)
+  let cage = [('c',V.translate p (turn barrier)) |
+                (turn,p) <- [(id,(0,0,0)), (id,(-2.1,0,0)),
+                             (V.quarterTurn,(0,0,0)), (V.quarterTurn,(0,0,2.1))]]
+  cap <- need (V.block (-1,3.7,-1) (1,3.9,1))
+  let sealed = house ++ cage ++ [('t',cap),('b',V.translate (0,-3,0) cap)]
+  check "no clear axis" (null (V.exits b start sealed))
   let pair = ('b',other) : house
   check "clear both initial overlaps" ((0,5,0) `elem` V.exits b start pair &&
     all (\p -> V.free b p pair) (V.exits b start pair))
@@ -75,6 +81,9 @@ doorway b = do
   check "jamb blocks through full thickness" (cross 0.751 0 == V.Hit () (2.5/6) (0,0,-1))
   check "lintel" (cross 0 0.501 == V.Hit () (2.5/6) (0,0,-1))
   check "slide out of passage" (V.sweep b (0,0,0) (1,0,0) scene == V.Hit () 0.75 (-1,0,0))
+  check "diagonal passage" (V.sweep b (-1.5,0,-2) (1.5,0,2) scene == V.Clear)
+  check "enter through opening then hit reveal"
+    (V.sweep b (0,0,-2) (1.5,0,2) scene == V.Hit () 0.5 (-1,0,0))
   check "can retreat towards opening" ((0.75,0,0) `elem` V.exits b (1.1,0,0) scene)
   let turned = [((),V.translate (4,2,-3) (V.quarterTurn w))]
   check "rotated through passage" (V.sweep b (0,2,-3) (8,2,-3) turned == V.Clear &&
@@ -106,6 +115,8 @@ tower b = do
   check "invalid rings" (all (isNothing . make)
     [[],[(0,0),(1,1)],[(0,0),(1,0),(2,0),(0,1)],[(0,0),(1,1),(1,0),(0,1)],
      [(0,0),(2,0),(1,0.1),(2,2),(0,2)],diamond++diamond,[(0,0),(1,0),(1/0,2)]])
+  check "star" (isNothing (make [(cos t,sin t) | i <- [0,2,4,1,3::Int],
+                                 let t = 2*pi*fromIntegral i/5]))
   forM_ [diamond, reverse diamond, diamond++[(2,0)]] $ \xs -> do
     v <- need (make xs)
     let scene = [((),v)]

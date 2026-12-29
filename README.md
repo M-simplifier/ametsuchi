@@ -8,6 +8,10 @@ Ametsuchi is a world authoring library and toolkit from Masaya’s Studio. Write
 
 ![Bellwater at sunset, rendered with the HGIO adapter](https://m-simplifier.github.io/ametsuchi/harbour-vulkan-dusk.png)
 
+## Sweep a body through a doorway in 0.3.1
+
+Can a traveller clear an arch at speed? `Ametsuchi.Volume` draws its triangles and checks motion from the same shape. Build a sealed house, a convex tower or a wall with a passage. Get the first contact, an outward normal or escape candidates for an embedded body. [Run the Haskell example](examples/Doorway.hs) · [Movement and recovery](docs/volume.md)
+
 ## Build arches and grow trees in 0.3
 
 [Open the sea breeze arcade](https://m-simplifier.github.io/ametsuchi/arcade.html?lang=en) and switch from 4 to 64 arc segments. Watch the joints between the wall and rim. Move a tree from a sheltered garden to a windswept cape. The Windows ZIP includes the offline example in `arcade.html`.
