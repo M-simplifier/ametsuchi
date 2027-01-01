@@ -8,6 +8,10 @@ Ametsuchi is a world authoring library and toolkit from Masaya’s Studio. Write
 
 ![Bellwater at sunset, rendered with the HGIO adapter](https://m-simplifier.github.io/ametsuchi/harbour-vulkan-dusk.png)
 
+## Ride a ferry across two maps in 0.3.2
+
+The station number changes from 1023.5 to −5.5 in half a second. How fast is the ferry moving? `Ametsuchi.Atlas.Seam` puts both positions on one chart. `Ametsuchi.Surface.Ride` measures how fast the water rises under a moving foot. [Run the Haskell example](examples/Ferry.hs) · [Coordinates, waves and contact](docs/ferry.md)
+
 ## Sweep a body through a doorway in 0.3.1
 
 Can a traveller clear an arch at speed? `Ametsuchi.Volume` draws its triangles and checks motion from the same shape. Build a sealed house, a convex tower or a wall with a passage. Get the first contact, an outward normal or escape candidates for an embedded body. [Run the Haskell example](examples/Doorway.hs) · [Movement and recovery](docs/volume.md)

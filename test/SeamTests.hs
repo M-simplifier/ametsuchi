@@ -97,3 +97,9 @@ rideTests = do
   check "material drift cancels in world-frame contact"
     (R.tangentRise (2,2) (3,(-3,1,1),(1,5,0)) == Just (R.rise s))
   check "vertical tangent" (R.tangentRise (2,2) (3,(1,0,0),(1,0,0)) == (Nothing :: Maybe Float))
+  -- Both endpoints clear the wave. The first half step still catches it.
+  let pulse t _ _ = sin (pi*t) ^ (2 :: Int)
+      probe t = require "pulse" (R.step pulse 0 t (at 0.5) (at 0.5))
+  whole <- probe 1
+  half <- probe 0.5
+  check "a two-sample test is local" (not (R.lands 0 0 whole) && R.lands 0 0 half)

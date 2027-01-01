@@ -8,6 +8,10 @@
 
 ![HGIO で描いた日没の港町](https://m-simplifier.github.io/ametsuchi/harbour-vulkan-dusk.png)
 
+## 0.3.2 で渡し船の速さを測る
+
+船が隣の地図に入ると、位置を示す数字が半秒で 1023.5 から −5.5 に変わりました。船の速さは秒速何メートルでしょう。`Ametsuchi.Atlas.Seam` で船と乗客を同じ地図にそろえ、`Ametsuchi.Surface.Ride` で足元の波の高さを追います。[Haskell の作例](examples/Ferry.hs) · [座標の変換と波への接地](docs/ferry.md)
+
 ## 0.3.1 で門を通れるか調べる
 
 門の中央を通れる旅人が、進路を60 cmずらすとアーチに頭をぶつけます。`Ametsuchi.Volume` は、建物を描く形から、移動中に初めて触れる時刻と面の向き、すでに壁に埋まっていた場合の退避候補を求めます。[Haskell の作例](examples/Doorway.hs) · [移動と復帰の判定](docs/volume.md)
