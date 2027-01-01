@@ -1,6 +1,7 @@
 module Main (main) where
 
 import qualified TerrainTests
+import qualified SeamTests
 import qualified BotanyTests
 import qualified MasonryTests
 import qualified VolumeTests
@@ -25,6 +26,7 @@ import qualified ExperienceTests
 main :: IO ()
 main = mapM_ run
   [ ("TerrainTests", TerrainTests.tests)
+  , ("SeamTests", SeamTests.tests)
   , ("BotanyTests", BotanyTests.tests)
   , ("MasonryTests", MasonryTests.tests)
   , ("VolumeTests", VolumeTests.tests)
